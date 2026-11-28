@@ -167,7 +167,18 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
 </div>
 </section>
 <footer>VV-NRWS PHASE-2 NALANDA</footer></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./config.js"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./config.js"></script>
+<script>
+window.addEventListener("error",function(e){
+  const box=document.getElementById("loginMsg");
+  if(box) box.textContent="App JavaScript Error: "+(e.message||"अज्ञात त्रुटि")+" (लाइन "+(e.lineno||"?")+")";
+});
+window.addEventListener("unhandledrejection",function(e){
+  const box=document.getElementById("loginMsg");
+  if(box) box.textContent="App Promise Error: "+String(e.reason?.message||e.reason||"अज्ञात त्रुटि");
+});
+</script>
+<script>
 // Property Register module: office-bearer-only UI; Supabase RLS remains the security boundary.
 const $=id=>document.getElementById(id),cfg=window.VVNRWS_CONFIG||{},ok=cfg.url&&cfg.publishableKey&&!cfg.publishableKey.includes("PASTE_"),sb=ok?supabase.createClient(cfg.url,cfg.publishableKey):null;let profile=null;
 if(!ok)$("configWarning").classList.remove("hidden");
@@ -298,7 +309,8 @@ function showAppTab(name){
   const id=map[name]||"homeTab";
   $(id).classList.remove("hidden");
   document.querySelectorAll("[data-bottom-tab]").forEach(b=>b.classList.toggle("active",b.dataset.bottomTab===name));
-  if(name==="members"){publicMemberDirectoryLoad()}\n  if(name==="property"||name==="registration")$("propertyList")?.scrollIntoView({behavior:"smooth",block:"start"});
+  if(name==="members"){publicMemberDirectoryLoad()}
+  if(name==="property"||name==="registration")$("propertyList")?.scrollIntoView({behavior:"smooth",block:"start"});
   else window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showAppTab(b.dataset.tab));
@@ -324,4 +336,33 @@ setInterval(()=>setCommunitySlide(communityIndex+1),5000);
 
 async function verifyDocumentFromUrl(){let params=new URLSearchParams(location.search),no=params.get("verify"),token=params.get("token");if(!no||!token)return false;["authSection","pendingSection","appSection"].forEach(id=>$(id).classList.add("hidden"));$("verifySection").classList.remove("hidden");let v=await sb.rpc("verify_ledger_document",{p_document_no:no,p_token:token});if(v.error){$("verifyResult").textContent="सत्यापन उपलब्ध नहीं / Verification unavailable: "+v.error.message;return true}let d=v.data;if(!d||d.valid!==true){$("verifyResult").textContent="यह दस्तावेज़ सत्यापित नहीं हुआ / Invalid or unverified document.";return true}$("verifyResult").innerHTML=`<span class="status">VALID / वैध</span><p><b>${esc(d.society)}</b></p><p>Document: ${esc(d.document_no)}</p><p>Name: ${esc(d.party_name||"")}</p><p>House: ${esc(d.house_no||"")}</p><p>Details: ${esc(d.description||"")}</p><p>Amount: ${money(d.amount)}</p><p>Date: ${esc(d.entry_date||"")}</p>`;return true}
 (async()=>{if(!sb)return;if(await verifyDocumentFromUrl())return;let r=await sb.auth.getSession();if(r.data.session)try{await profileLoad(r.data.session.user)}catch(e){say("loginMsg",e.message)}})();
+</script>
+<script>
+(function(){
+  const btn=document.getElementById("loginBtn"),msg=document.getElementById("loginMsg");
+  if(!btn||!msg)return;
+  btn.onclick=async function(){
+    const email=(document.getElementById("loginEmail")?.value||"").trim();
+    const password=document.getElementById("loginPassword")?.value||"";
+    if(!email||!password){msg.textContent="ईमेल और पासवर्ड भरें।";return;}
+    const cfg=window.VVNRWS_CONFIG||{};
+    const lib=window.supabase;
+    if(!cfg.url||!cfg.publishableKey){msg.textContent="config.js से Supabase URL/Publishable Key नहीं मिली।";return;}
+    if(!lib||typeof lib.createClient!=="function"){msg.textContent="Supabase Library लोड नहीं हुई। इंटरनेट कनेक्शन जाँचें और पेज Refresh करें।";return;}
+    btn.disabled=true;btn.textContent="लॉगिन हो रहा है...";msg.textContent="Supabase से संपर्क किया जा रहा है...";
+    try{
+      const client=lib.createClient(cfg.url,cfg.publishableKey);
+      const result=await client.auth.signInWithPassword({email,password});
+      if(result.error){msg.textContent="Login Error: "+result.error.message;return;}
+      msg.textContent="Login सफल। सदस्य विवरण लोड हो रहा है...";
+      if(typeof profileLoad==="function"){
+        try{await profileLoad(result.data.user);}
+        catch(err){msg.textContent="Login हो गया, लेकिन सदस्य प्रोफाइल नहीं खुली: "+(err.message||String(err));}
+      }else{
+        msg.textContent="Login सफल हुआ। कृपया पेज Refresh करें।";
+      }
+    }catch(err){msg.textContent="Login तकनीकी त्रुटि: "+(err.message||String(err));}
+    finally{btn.disabled=false;btn.textContent="लॉगिन करें / Login";}
+  };
+})();
 </script></body></html>
