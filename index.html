@@ -44,6 +44,14 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
 .gallery-footer small,.gallery-note{font-size:11px}.gallery-note{color:#929b94;margin:8px 0 0}
 .dashboard-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:0 10px 22px;background:#eff9df;border-radius:18px;padding:16px 5px;box-shadow:0 5px 18px rgba(17,80,48,.05)}
 .stat-box{display:flex;flex-direction:column;align-items:center;gap:4px;border-right:1px solid #d3e2c8}.stat-box:last-child{border:0}
+.office-bearers-card{margin:0 10px 22px;padding:18px;border-radius:20px;background:#fff;border:1px solid #e2ece4;box-shadow:0 5px 18px rgba(17,80,48,.05)}
+.office-bearers-card h2{font-size:18px;color:#155a38;margin:0 0 14px}
+.office-bearer-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #edf1ed}
+.office-bearer-row:last-child{border-bottom:0;padding-bottom:0}
+.office-bearer-icon{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#eaf5ed;color:#12613e;font-size:20px}
+.office-bearer-name{font-weight:750;color:#1c4933;font-size:15px}
+.office-bearer-role{font-size:12px;color:#78877d;margin-top:3px}
+.office-bearers-note{font-size:12px;color:#89958c}
 .stat-box span{font-size:25px}.stat-box b{font-size:25px;color:#145c39}.stat-box small{font-size:13px;font-weight:700;color:#254b35}
 .services-title{font-size:13px;color:#6c8977;margin:0 4px 12px;font-weight:800}
 .services-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
@@ -120,6 +128,10 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
     <div class="stat-box"><span>🏠</span><b id="dashPropertyCount">85</b><small>Properties</small></div>
     <div class="stat-box"><span>🪙</span><b id="dashLedgerBalance">—</b><small>Ledger Balance</small></div>
   </div>
+  <section class="office-bearers-card" aria-label="Society Office Bearers">
+    <h2>हमारे पदाधिकारी / Society Office Bearers</h2>
+    <div id="officeBearersList" aria-live="polite"><p class="office-bearers-note">पदाधिकारियों की जानकारी लोड हो रही है...</p></div>
+  </section>
 
   <h3 class="services-title">COMMUNITY SERVICES / सोसाइटी सेवाएँ</h3>
   <div class="services-grid">
@@ -370,7 +382,20 @@ $("complaintBtn").onclick=async()=>{let subject=$("complaintSubject").value.trim
 $("noticeBtn").onclick=async()=>{if(!isOfficeBearer())return say("noticeMsg","केवल अध्यक्ष, सचिव या कोषाध्यक्ष नोटिस जारी/संपादित कर सकते हैं।");let title=$("noticeTitle").value.trim(),body=$("noticeBody").value.trim(),editId=$("noticeEditId").value;if(!title||!body)return say("noticeMsg","शीर्षक और विवरण भरें।");let r;if(editId){r=await sb.from("notices").update({title,body}).eq("id",editId)}else{let u=await sb.auth.getUser();if(u.error||!u.data.user)return say("noticeMsg","लॉगिन सत्र उपलब्ध नहीं है।");r=await sb.from("notices").insert({title,body,created_by:u.data.user.id})}if(r.error)say("noticeMsg","नोटिस सेव नहीं हुआ: "+r.error.message);else{say("noticeMsg",editId?"नोटिस अपडेट हो गया।":"नोटिस प्रकाशित हो गया।","success");noticeFormReset();await noticesLoad()}};
 $("noticeCancelBtn").onclick=noticeFormReset;
 
+async function officeBearersLoad(){
+  const target=$("officeBearersList");
+  if(!target)return;
+  const r=await sb.rpc("vvnrws_home_office_bearers");
+  if(r.error){target.innerHTML='<p class="office-bearers-note">पदाधिकारियों की जानकारी अभी उपलब्ध नहीं है।</p>';return}
+  const rows=r.data||[];
+  const order={president:1,secretary:2,treasurer:3};
+  const labels={president:"अध्यक्ष / President",secretary:"सचिव / Secretary",treasurer:"कोषाध्यक्ष / Treasurer"};
+  rows.sort((a,b)=>(order[a.role]||9)-(order[b.role]||9));
+  target.innerHTML=rows.length?rows.map(x=>`<div class="office-bearer-row"><div class="office-bearer-icon" aria-hidden="true">♟</div><div><div class="office-bearer-name">${esc(x.full_name||"नाम उपलब्ध नहीं")}</div><div class="office-bearer-role">${labels[x.role]||"पदाधिकारी"}</div></div></div>`).join(""):'<p class="office-bearers-note">अभी पदाधिकारियों की जानकारी उपलब्ध नहीं है।</p>';
+}
+
 async function dashboardStatsLoad(){
+  await officeBearersLoad();
   // Safe aggregate RPC: returns only the total approved-member count, not personal profile data.
   const memberRes=await sb.rpc("vvnrws_approved_member_count");
   $("dashMemberCount").textContent=memberRes.error?"—":String(memberRes.data??"—");
