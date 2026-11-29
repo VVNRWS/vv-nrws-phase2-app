@@ -85,6 +85,13 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
 .society-banner.nature-banner .nature-banner-image{display:block;width:100%;height:100%;object-fit:cover;object-position:center center}
 @media(max-width:430px){.society-banner.nature-banner{height:220px}}
 
+
+/* Society photo gallery */
+.community-photo{width:100%;height:230px;object-fit:cover;display:block;background:#e7efe8}
+.community-photo-caption{padding:12px 14px;display:flex;flex-direction:column;gap:4px;color:#245a40}
+.gallery-manage{margin-top:14px;padding:14px;background:#eef6f1;border:1px solid #b9d7c4;border-radius:14px}
+.gallery-manage-list .item{font-size:13px}
+@media(max-width:430px){.community-photo{height:190px}}
 </style></head><body>
 <header><h1>VV-NRWS PHASE-2 NALANDA</h1><p>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसाइटी फेज-2 नालंदा</p></header><main>
 <div id="configWarning" class="card hidden"><b>सेटअप अधूरा है</b><p class="muted">config.js में Supabase Publishable Key भरें। Secret key कभी न डालें।</p></div>
@@ -122,8 +129,17 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
       <div class="community-art art-family"><span>🤝</span><b>एक साथ, एक परिवार</b><small>Community Togetherness</small></div>
       <div class="community-caption"><b>सामुदायिक गतिविधियाँ</b><small>हमारी एकता और सहभागिता की झलक</small></div>
     </div>
-    <div class="gallery-footer"><div class="gallery-dots" id="communityDots"><i class="active"></i><i></i><i></i></div><small>हर 5 सेकंड में अगली झलक</small></div>
-    <p class="gallery-note">सोसाइटी की वास्तविक गतिविधियों की तस्वीरें Admin Gallery से जोड़ी जाएँगी।</p>
+    <div class="gallery-footer"><div class="gallery-dots" id="communityDots"><i class="active"></i></div><small id="gallerySlideCount">फोटो गैलरी</small></div>
+    <p class="gallery-note">सोसाइटी की नई तस्वीरें पदाधिकारियों द्वारा कभी भी जोड़ी जा सकती हैं।</p>
+    <div id="galleryManageBox" class="gallery-manage hidden">
+      <h3>नई फोटो अपलोड करें / Add Photos</h3>
+      <label>फोटो चुनें (एक या एक से अधिक) *</label>
+      <input id="galleryFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+      <label>फोटो का विवरण (वैकल्पिक)</label><input id="galleryCaption" maxlength="180" placeholder="जैसे: छठ पूजा 2026">
+      <button type="button" id="galleryUploadBtn">फोटो अपलोड करें</button>
+      <p id="galleryMsg" class="error" aria-live="polite"></p>
+      <h3>अपलोड की गई फोटो / Manage Photos</h3><div id="galleryManageList" class="gallery-manage-list muted">लोड हो रहा है...</div>
+    </div>
   </section>
 
   <div class="dashboard-stats">
@@ -268,6 +284,7 @@ async function profileLoad(user){
   await propertiesLoad();
   await ledgerLoad();
   await dashboardStatsLoad();
+  await galleryLoad();
   showAppTab("home");
 }
 function noticeRoleLabel(role){return ({president:"अध्यक्ष / President",secretary:"सचिव / Secretary",treasurer:"कोषाध्यक्ष / Treasurer"})[role]||"पदाधिकारी / Office Bearer"}
@@ -477,6 +494,7 @@ function showAppTab(name){
   document.querySelectorAll("[data-bottom-tab]").forEach(b=>b.classList.toggle("active",b.dataset.bottomTab===name));
   if(name==="members"){publicMemberDirectoryLoad()}
   if(name==="documents"){documentsLoad()}
+  if(name==="home"){galleryLoad()}
   if(name==="property"||name==="registration")$("propertyList")?.scrollIntoView({behavior:"smooth",block:"start"});
   else window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -498,9 +516,46 @@ const communitySlides=[
   {icon:"🌱",title:"स्वच्छ और हरित परिसर",en:"Clean & Green Campus",caption:"स्वच्छता और हरियाली",sub:"बेहतर परिसर के लिए सामूहिक प्रयास",cls:"art-clean"}
 ];
 function setCommunitySlide(i){communityIndex=(i+communitySlides.length)%communitySlides.length;let s=communitySlides[communityIndex];$("communitySlide").innerHTML=`<div class="community-art ${s.cls}"><span>${s.icon}</span><b>${s.title}</b><small>${s.en}</small></div><div class="community-caption"><b>${s.caption}</b><small>${s.sub}</small></div>`;document.querySelectorAll("#communityDots i").forEach((d,n)=>d.classList.toggle("active",n===communityIndex))}
-$("communityPrev").onclick=()=>setCommunitySlide(communityIndex-1);$("communityNext").onclick=()=>setCommunitySlide(communityIndex+1);
-setInterval(()=>setCommunitySlide(communityIndex+1),5000);
+$("communityPrev").onclick=()=>galleryStep(-1);$("communityNext").onclick=()=>galleryStep(1);
+setInterval(()=>galleryStep(1),5000);
 
+const GALLERY_BUCKET="society-gallery",GALLERY_MAX_SIZE=8*1024*1024;
+let uploadedGalleryRows=[],uploadedGalleryUrls=[],uploadedGalleryIndex=0;
+async function galleryLoad(){
+  if(!sb||!profile||profile.status!=="approved")return;
+  $("galleryManageBox").classList.toggle("hidden",!isOfficeBearer());
+  const r=await sb.from("society_gallery").select("id,caption,file_path,file_name,file_size,created_at").order("created_at",{ascending:false});
+  if(r.error){$("communitySlide").textContent="फोटो गैलरी लोड नहीं हुई: "+r.error.message;return;}
+  uploadedGalleryRows=r.data||[];uploadedGalleryUrls=[];
+  for(const row of uploadedGalleryRows){const u=await sb.storage.from(GALLERY_BUCKET).createSignedUrl(row.file_path,3600);uploadedGalleryUrls.push(u.error?null:u.data.signedUrl);}
+  uploadedGalleryIndex=0;renderUploadedGallery();
+  if(isOfficeBearer()){
+    $("galleryManageList").innerHTML=uploadedGalleryRows.length?uploadedGalleryRows.map(x=>`<div class="item"><b>${esc(x.caption||x.file_name)}</b><br><span class="muted">${x.created_at?new Date(x.created_at).toLocaleDateString("hi-IN"):""}</span><button type="button" class="danger" data-gallery-delete="${esc(x.id)}">फोटो हटाएँ</button></div>`).join(""):"अभी कोई फोटो अपलोड नहीं है।";
+    document.querySelectorAll("[data-gallery-delete]").forEach(b=>b.onclick=()=>galleryDelete(b.dataset.galleryDelete));
+  }
+}
+function renderUploadedGallery(){
+  const rows=uploadedGalleryRows.filter((x,i)=>uploadedGalleryUrls[i]);
+  if(!rows.length){setCommunitySlide(communityIndex);$("gallerySlideCount").textContent="अभी सोसायटी की फोटो उपलब्ध नहीं";$("communityDots").innerHTML="<i class=active></i>";return;}
+  const row=rows[uploadedGalleryIndex%rows.length],url=uploadedGalleryUrls[uploadedGalleryRows.indexOf(row)];
+  $("communitySlide").innerHTML=`<img class="community-photo" src="${url}" alt="सोसायटी फोटो"><div class="community-photo-caption"><b>${esc(row.caption||"सोसायटी की झलक")}</b><small>${row.created_at?new Date(row.created_at).toLocaleDateString("hi-IN"):""}</small></div>`;
+  $("gallerySlideCount").textContent=`${uploadedGalleryIndex+1} / ${rows.length}`;
+  $("communityDots").innerHTML=rows.map((x,i)=>`<i class="${i===uploadedGalleryIndex?"active":""}"></i>`).join("");
+}
+function galleryStep(delta){const n=uploadedGalleryRows.filter((x,i)=>uploadedGalleryUrls[i]).length;if(!n){setCommunitySlide(communityIndex+delta);return;}uploadedGalleryIndex=(uploadedGalleryIndex+n+delta)%n;renderUploadedGallery();}
+async function galleryDelete(id){if(!isOfficeBearer())return;const row=uploadedGalleryRows.find(x=>x.id===id);if(!row||!confirm("क्या आप यह फोटो हटाना चाहते हैं?"))return;const a=await sb.storage.from(GALLERY_BUCKET).remove([row.file_path]);if(a.error)return alert("फोटो नहीं हट सकी: "+a.error.message);const r=await sb.from("society_gallery").delete().eq("id",id);if(r.error)return alert("फोटो रिकॉर्ड नहीं हट सका: "+r.error.message);await galleryLoad();}
+$("galleryUploadBtn").onclick=async()=>{
+  if(!isOfficeBearer())return say("galleryMsg","फोटो अपलोड का अधिकार केवल अध्यक्ष, सचिव और कोषाध्यक्ष को है।");
+  const files=Array.from($("galleryFiles").files||[]),caption=$("galleryCaption").value.trim();
+  if(!files.length)return say("galleryMsg","कृपया कम-से-कम एक फोटो चुनें।");
+  if(files.some(f=>!(["image/jpeg","image/png","image/webp"].includes(f.type))))return say("galleryMsg","केवल JPG, PNG और WEBP फोटो स्वीकार हैं।");
+  if(files.some(f=>f.size>GALLERY_MAX_SIZE))return say("galleryMsg","हर फोटो 8 MB से छोटी होनी चाहिए।");
+  $("galleryUploadBtn").disabled=true;say("galleryMsg","फोटो अपलोड हो रही हैं...","success");
+  try{const user=await sb.auth.getUser();if(user.error||!user.data.user)throw new Error("लॉगिन सत्र उपलब्ध नहीं है।");
+    for(const file of files){const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=`${user.data.user.id}/${Date.now()}_${crypto.randomUUID()}_${safe}`;const up=await sb.storage.from(GALLERY_BUCKET).upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;const ins=await sb.from("society_gallery").insert({caption:caption||null,file_name:file.name,file_path:path,file_size:file.size,created_by:user.data.user.id});if(ins.error){await sb.storage.from(GALLERY_BUCKET).remove([path]);throw ins.error;}}
+    $("galleryFiles").value="";$("galleryCaption").value="";say("galleryMsg","फोटो सफलतापूर्वक अपलोड हो गईं।","success");await galleryLoad();
+  }catch(e){say("galleryMsg","अपलोड नहीं हो सका: "+(e.message||String(e)));}finally{$("galleryUploadBtn").disabled=false;}
+};
 async function verifyDocumentFromUrl(){let params=new URLSearchParams(location.search),no=params.get("verify"),token=params.get("token");if(!no||!token)return false;["authSection","pendingSection","appSection"].forEach(id=>$(id).classList.add("hidden"));$("verifySection").classList.remove("hidden");let v=await sb.rpc("verify_ledger_document",{p_document_no:no,p_token:token});if(v.error){$("verifyResult").textContent="सत्यापन उपलब्ध नहीं / Verification unavailable: "+v.error.message;return true}let d=v.data;if(!d||d.valid!==true){$("verifyResult").textContent="यह दस्तावेज़ सत्यापित नहीं हुआ / Invalid or unverified document.";return true}$("verifyResult").innerHTML=`<span class="status">VALID / वैध</span><p><b>${esc(d.society)}</b></p><p>Document: ${esc(d.document_no)}</p><p>Name: ${esc(d.party_name||"")}</p><p>House: ${esc(d.house_no||"")}</p><p>Details: ${esc(d.description||"")}</p><p>Amount: ${money(d.amount)}</p><p>Date: ${esc(d.entry_date||"")}</p>`;return true}
 (async()=>{if(!sb)return;if(await verifyDocumentFromUrl())return;let r=await sb.auth.getSession();if(r.data.session)try{await profileLoad(r.data.session.user)}catch(e){say("loginMsg",e.message)}})();
 </script>
