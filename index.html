@@ -567,7 +567,13 @@ async function galleryLoad(){
   for(const row of uploadedGalleryRows){const u=await sb.storage.from(GALLERY_BUCKET).createSignedUrl(row.file_path,3600);uploadedGalleryUrls.push(u.error?null:u.data.signedUrl);}
   uploadedGalleryIndex=0;renderUploadedGallery();
   if(isOfficeBearer()){
-    $("galleryManageList").innerHTML=uploadedGalleryRows.length?uploadedGalleryRows.map(x=>`<div class="item"><b>${esc(x.caption||x.file_name)}</b><br><span class="muted">${x.created_at?new Date(x.created_at).toLocaleDateString("hi-IN"):""}</span><button type="button" class="danger" data-gallery-delete="${esc(x.id)}">फोटो हटाएँ</button></div>`).join(""):"अभी कोई फोटो अपलोड नहीं है।";
+    $("galleryManageList").innerHTML=uploadedGalleryRows.length?uploadedGalleryRows.map(x=>`<div class="item gallery-manage-item" data-gallery-hold="${esc(x.id)}" style="user-select:none;-webkit-user-select:none;touch-action:pan-y"><b>${esc(x.caption||x.file_name)}</b><br><span class="muted">${x.created_at?new Date(x.created_at).toLocaleDateString("hi-IN"):""}</span><button type="button" class="danger hidden" data-gallery-delete="${esc(x.id)}">फोटो हटाएँ</button><small class="muted gallery-hold-hint">हटाने के लिए फोटो पर कुछ सेकंड दबाकर रखें</small></div>`).join(""):"अभी कोई फोटो अपलोड नहीं है।";
+    document.querySelectorAll("[data-gallery-hold]").forEach(item=>{
+      let holdTimer=null;
+      const cancelHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null;}};
+      item.addEventListener("pointerdown",()=>{cancelHold();holdTimer=setTimeout(()=>{const del=item.querySelector("[data-gallery-delete]");if(del)del.classList.remove("hidden");const hint=item.querySelector(".gallery-hold-hint");if(hint)hint.textContent="अब फोटो हटाएँ दबाएँ";},800);});
+      ["pointerup","pointerleave","pointercancel","pointermove"].forEach(ev=>item.addEventListener(ev,cancelHold));
+    });
     document.querySelectorAll("[data-gallery-delete]").forEach(b=>b.onclick=()=>galleryDelete(b.dataset.galleryDelete));
   }
 }
