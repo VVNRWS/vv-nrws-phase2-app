@@ -93,12 +93,15 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
 .gallery-manage-list .item{font-size:13px}
 @media(max-width:430px){.community-photo{height:190px}}
 
-/* Home announcement ticker: rotates one notice at a time; notices are not auto-deleted. */
-.home-notice-ticker{margin:0 14px 14px;padding:11px 13px;border-radius:14px;background:#fff8dc;border:1px solid #f0d98a;display:flex;align-items:center;gap:10px;overflow:hidden;box-shadow:0 3px 12px rgba(90,70,10,.06)}
-.home-notice-label{flex:0 0 auto;font-size:12px;font-weight:850;color:#76520a;white-space:nowrap}
-.home-notice-text{min-width:0;flex:1;color:#493b17;font-size:13px;font-weight:650;line-height:1.5;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.home-notice-text.is-changing{animation:homeNoticeIn .45s ease-out}
-@keyframes homeNoticeIn{from{opacity:.15;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+/* Home announcement ticker: seamless continuous marquee with dark green bar and white text. */
+.home-notice-ticker{margin:0 14px 14px;padding:10px 12px;border-radius:14px;background:#075b38;border:1px solid #064a30;display:flex;align-items:center;gap:11px;overflow:hidden;box-shadow:0 3px 12px rgba(0,55,30,.16)}
+.home-notice-label{flex:0 0 auto;font-size:12px;font-weight:850;color:#fff;white-space:nowrap;background:#06452d;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:6px 9px}
+.home-notice-text{min-width:0;flex:1;color:#fff;font-size:13px;font-weight:700;line-height:1.6;overflow:hidden;white-space:nowrap}
+.home-notice-track{display:flex;width:max-content;min-width:max-content;align-items:center;animation:homeNoticeMarquee 34s linear infinite;will-change:transform}
+.home-notice-copy{display:block;flex:0 0 auto;white-space:nowrap;padding-right:64px;color:#fff}
+.home-notice-ticker:hover .home-notice-track{animation-play-state:paused}
+@keyframes homeNoticeMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.home-notice-track{animation:none;white-space:normal}.home-notice-text{white-space:normal}}
 
 /* Office bearers: three equal columns, side by side */
 .office-bearers-card .office-bearers-list,
@@ -341,19 +344,17 @@ async function profileLoad(user){
 }
 function noticeRoleLabel(role){return ({president:"अध्यक्ष / President",secretary:"सचिव / Secretary",treasurer:"कोषाध्यक्ष / Treasurer"})[role]||"पदाधिकारी / Office Bearer"}
 function noticeFormReset(){$("noticeEditId").value="";$("noticeTitle").value="";$("noticeBody").value="";$("noticeFormHeading").textContent="नया नोटिस जारी करें";$("noticeBtn").textContent="नोटिस प्रकाशित करें";$("noticeCancelBtn").classList.add("hidden");$("noticeMsg").textContent=""}
-let homeTickerNotices=[],homeTickerIndex=0,homeTickerTimer=null;
 function updateHomeNoticeTicker(rows){
   const target=$("homeNoticeTickerText");if(!target)return;
-  homeTickerNotices=(rows||[]).filter(n=>n&&String(n.title||n.body||"").trim());
-  homeTickerIndex=0;if(homeTickerTimer){clearInterval(homeTickerTimer);homeTickerTimer=null;}
-  const showCurrent=()=>{
-    if(!homeTickerNotices.length){target.textContent="अभी कोई सूचना उपलब्ध नहीं है।";return;}
-    const n=homeTickerNotices[homeTickerIndex];
-    target.textContent=[String(n.title||"").trim(),String(n.body||"").trim().replace(/\s+/g," ")].filter(Boolean).join(" : ");
-    target.classList.remove("is-changing");void target.offsetWidth;target.classList.add("is-changing");
-    homeTickerIndex=(homeTickerIndex+1)%homeTickerNotices.length;
-  };
-  showCurrent();if(homeTickerNotices.length>1)homeTickerTimer=setInterval(showCurrent,12000);
+  const notices=(rows||[]).filter(n=>n&&String(n.title||n.body||"").trim());
+  const messages=notices.map(n=>[String(n.title||"").trim(),String(n.body||"").trim().replace(/\s+/g," ")].filter(Boolean).join(" : ")).filter(Boolean);
+  target.replaceChildren();
+  if(!messages.length){target.textContent="अभी कोई सूचना उपलब्ध नहीं है।";return;}
+  const fullText=messages.join("     •     ");
+  const track=document.createElement("div");track.className="home-notice-track";
+  const first=document.createElement("span");first.className="home-notice-copy";first.textContent=fullText;
+  const second=document.createElement("span");second.className="home-notice-copy";second.textContent=fullText;second.setAttribute("aria-hidden","true");
+  track.append(first,second);target.append(track);
 }
 async function noticesLoad(){
   $("noticeManageBox").classList.toggle("hidden",!isOfficeBearer());
