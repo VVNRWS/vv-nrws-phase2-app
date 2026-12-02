@@ -178,6 +178,8 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
     <button type="button" class="service-tile" data-open-tab="receipts"><span>🧾</span><b>My Receipts</b></button>
     <button type="button" class="service-tile" data-open-tab="documents"><span>📁</span><b>दस्तावेज़ / Documents</b></button>
     <button type="button" class="service-tile" data-open-tab="registration"><span>📝</span><b>Registration</b></button>
+    <button type="button" class="service-tile" data-open-tab="library"><span>📚</span><b>लघु पुस्तकालय</b></button>
+    <button type="button" class="service-tile" data-open-tab="firstaid"><span>🩺</span><b>प्राथमिक उपचार केन्द्र</b></button>
     <button type="button" class="service-tile" data-open-tab="admin"><span>⚙️</span><b>Admin</b></button>
   </div>
 
@@ -278,6 +280,13 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
     <h3>अपलोड किए गए बैनर</h3>
     <div id="bannerManageList" class="muted">बैनर लोड हो रहे हैं...</div>
   </div>
+</div>
+
+<div id="firstAidTab" class="card hidden">
+  <h2>प्राथमिक उपचार केन्द्र / First Aid Centre</h2>
+  <p>सोसाइटी के प्राथमिक उपचार केन्द्र से संपर्क करने के लिए नीचे दिए गए नंबर पर कॉल करें।</p>
+  <p><b>संपर्क नंबर:</b> <a href="tel:9852066916">98520 66916</a></p>
+  <p class="muted">आपात स्थिति में आवश्यकता अनुसार नजदीकी अस्पताल या एम्बुलेंस सेवा से भी संपर्क करें।</p>
 </div>
 
 <div id="libraryTab" class="card hidden">
@@ -766,10 +775,10 @@ $("reportsMonthlyBtn")?.addEventListener("click",()=>{const v=$("reportsMonth").
 $("reportsAnnualBtn")?.addEventListener("click",()=>{const v=$("reportsAnnualYear").value;if(!v)return alert("वित्तीय वर्ष का प्रारंभ वर्ष भरें");$("annualYear").value=v;$("annualReportBtn").click()});
 
 function showAppTab(name){
-  const ids=["homeTab","noticesTab","complaintsTab","ledgerTab","receiptsTab","reportsTab","adminTabPanel","memberDirectoryTab","documentsTab","galleryTab","bannerTab","libraryTab"];
+  const ids=["homeTab","noticesTab","complaintsTab","ledgerTab","receiptsTab","reportsTab","adminTabPanel","memberDirectoryTab","documentsTab","galleryTab","bannerTab","libraryTab","firstAidTab"];
   ids.forEach(id=>$(id)?.classList.add("hidden"));
   $("morePanel").classList.add("hidden");
-  const map={home:"homeTab",notices:"noticesTab",complaints:"complaintsTab",ledger:"ledgerTab",admin:"adminTabPanel",members:"memberDirectoryTab",documents:"documentsTab",gallery:"galleryTab",banner:"bannerTab",library:"libraryTab",property:"adminTabPanel",reports:"reportsTab",receipts:"receiptsTab",registration:"adminTabPanel"};
+  const map={home:"homeTab",notices:"noticesTab",complaints:"complaintsTab",ledger:"ledgerTab",admin:"adminTabPanel",members:"memberDirectoryTab",documents:"documentsTab",gallery:"galleryTab",banner:"bannerTab",library:"libraryTab",firstaid:"firstAidTab",property:"adminTabPanel",reports:"reportsTab",receipts:"receiptsTab",registration:"adminTabPanel"};
   if(name==="more"){$("morePanel").classList.toggle("hidden");return}
   if(name==="admin"||name==="property"||name==="registration"||name==="gallery"||name==="banner"){
     if(!isOfficeBearer()){alert("यह सुविधा केवल अधिकृत पदाधिकारियों के लिए है।");return}
