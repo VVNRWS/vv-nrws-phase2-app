@@ -170,7 +170,7 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
   <h3 class="services-title">COMMUNITY SERVICES / सोसाइटी सेवाएँ</h3>
   <div class="services-grid">
     <button type="button" class="service-tile" data-open-tab="notices"><span>📢</span><b>Notices</b></button>
-    <button type="button" class="service-tile" data-open-tab="complaints"><span>💬</span><b>Complaints</b></button>
+    <button type="button" class="service-tile" data-open-tab="complaints"><span>💬</span><b>शिकायत / सुझाव</b></button>
     <button type="button" class="service-tile" data-open-tab="members"><span>👥</span><b>Members</b></button>
     <button type="button" class="service-tile" data-open-tab="ledger"><span>▤</span><b>Ledger</b></button>
     <button type="button" class="service-tile" data-open-tab="property"><span>🏡</span><b>Property Status</b></button>
@@ -191,7 +191,7 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
 
 <div class="app-top-actions">
   <button class="secondary" data-tab="notices">नोटिस</button>
-  <button class="secondary" data-tab="complaints">शिकायत</button>
+  <button class="secondary" data-tab="complaints">शिकायत / सुझाव</button>
   <button class="secondary" data-tab="ledger">आय-व्यय</button>
   <button class="secondary hidden" data-tab="admin" id="adminTab">Admin</button>
 </div>
@@ -243,14 +243,15 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
   <div id="documentList" class="muted">दस्तावेज़ लोड हो रहे हैं...</div>
 </div>
 <div id="complaintsTab" class="card hidden">
-  <h2>शिकायत दर्ज करें / Register Complaint</h2>
+  <h2>शिकायत / सुझाव दर्ज करें</h2>
+  <label>प्रकार / Type</label><select id="complaintType"><option value="complaint">शिकायत</option><option value="suggestion">सुझाव</option></select>
   <label>विषय / Subject</label><input id="complaintSubject" placeholder="शिकायत का विषय लिखें">
   <label>विवरण / Details</label><textarea id="complaintDetails" placeholder="समस्या का पूरा विवरण लिखें"></textarea>
-  <button id="complaintBtn">शिकायत भेजें</button><p id="complaintMsg" class="error"></p>
-  <h2 style="margin-top:20px">मेरी शिकायतें / My Complaints</h2>
+  <button id="complaintBtn">शिकायत / सुझाव भेजें</button><p id="complaintMsg" class="error"></p>
+  <h2 style="margin-top:20px">मेरी शिकायतें / सुझाव</h2>
   <div id="complaintList"></div>
   <div id="complaintAdminPanel" class="hidden" style="margin-top:24px">
-    <h2>सभी शिकायतें / Complaint Management</h2>
+    <h2>शिकायत / सुझाव प्रबंधन</h2>
     <p class="muted">यह सुविधा केवल अध्यक्ष, सचिव और कोषाध्यक्ष के लिए है। शिकायत का रिकॉर्ड हटाया नहीं जाएगा।</p>
     <div class="row">
       <div class="item"><b>कुल शिकायतें</b><br><span id="complaintTotal">0</span></div>
@@ -685,7 +686,7 @@ $("forgotPasswordBtn").onclick=async()=>{if(!sb)return say("forgotPasswordMsg","
 $("saveNewPasswordBtn").onclick=async()=>{let p=$("newPassword").value,c=$("confirmNewPassword").value;if(p.length<8)return say("passwordRecoveryMsg","पासवर्ड कम-से-कम 8 अक्षर का होना चाहिए।");if(p!==c)return say("passwordRecoveryMsg","दोनों पासवर्ड एक जैसे नहीं हैं।");let r=await sb.auth.updateUser({password:p});if(r.error)return say("passwordRecoveryMsg","पासवर्ड अपडेट नहीं हुआ: "+r.error.message);say("passwordRecoveryMsg","पासवर्ड सफलतापूर्वक बदल गया। अब नए पासवर्ड से लॉगिन करें।","success");$("newPassword").value="";$("confirmNewPassword").value="";await sb.auth.signOut();show("authSection")};
 sb.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY")show("passwordRecoverySection")});
 $("registerBtn").onclick=async()=>{if(!sb)return say("regMsg","Supabase सेटअप अधूरा है। config.js जाँचें।");say("regMsg","");let full_name=$("regName").value.trim(),house_no=$("regHouse").value.trim(),mobile_number=$("regMobile").value.replace(/\D/g,""),email=$("regEmail").value.trim(),password=$("regPassword").value;if(!full_name||!house_no||!email||!/^\d{10}$/.test(mobile_number)||password.length<8)return say("regMsg","नाम, मकान नंबर, ईमेल और 10 अंकों का मोबाइल नंबर भरें; पासवर्ड कम-से-कम 8 अक्षर का हो।");let r=await sb.auth.signUp({email,password,options:{data:{full_name,house_no,mobile_number}}});if(r.error)say("regMsg",r.error.message);else if(r.data.user){if(r.data.session){let u=await sb.from("profiles").update({mobile_number,email}).eq("id",r.data.user.id);if(u.error)return say("regMsg","पंजीकरण हुआ, लेकिन मोबाइल/ईमेल सेव नहीं हुआ: "+u.error.message);try{await profileLoad(r.data.user)}catch(e){say("regMsg",e.message)}}else say("regMsg","आवेदन प्राप्त हुआ। ईमेल पुष्टि/स्वीकृति की प्रतीक्षा करें।","success")}};
-$("complaintBtn").onclick=async()=>{let subject=$("complaintSubject").value.trim(),details=$("complaintDetails").value.trim();if(!subject||!details)return say("complaintMsg","विषय और विवरण भरें।");let u=await sb.auth.getUser();if(u.error||!u.data.user)return say("complaintMsg","लॉगिन सत्र उपलब्ध नहीं है।");let r=await sb.from("complaints").insert({created_by:u.data.user.id,house_no:profile.house_no,subject,details,status:"open"});if(r.error)say("complaintMsg","शिकायत दर्ज नहीं हुई: "+r.error.message);else{say("complaintMsg","शिकायत सफलतापूर्वक दर्ज हो गई।","success");$("complaintSubject").value="";$("complaintDetails").value="";await complaintsLoad()}};
+$("complaintBtn").onclick=async()=>{let type=$("complaintType").value,rawSubject=$("complaintSubject").value.trim(),details=$("complaintDetails").value.trim();if(!rawSubject||!details)return say("complaintMsg","विषय और विवरण भरें।");let u=await sb.auth.getUser();if(u.error||!u.data.user)return say("complaintMsg","लॉगिन सत्र उपलब्ध नहीं है।");let subject=(type==="suggestion"?"[सुझाव] ":"[शिकायत] ")+rawSubject;let r=await sb.from("complaints").insert({created_by:u.data.user.id,house_no:profile.house_no,subject,details,status:"open"});if(r.error)say("complaintMsg","दर्ज नहीं हुआ: "+r.error.message);else{say("complaintMsg",type==="suggestion"?"सुझाव सफलतापूर्वक दर्ज हो गया।":"शिकायत सफलतापूर्वक दर्ज हो गई।","success");$("complaintSubject").value="";$("complaintDetails").value="";await complaintsLoad()}};
 $("noticeBtn").onclick=async()=>{if(!isOfficeBearer())return say("noticeMsg","केवल अध्यक्ष, सचिव या कोषाध्यक्ष नोटिस जारी/संपादित कर सकते हैं।");let title=$("noticeTitle").value.trim(),body=$("noticeBody").value.trim(),editId=$("noticeEditId").value;if(!title||!body)return say("noticeMsg","शीर्षक और विवरण भरें।");let r;if(editId){r=await sb.from("notices").update({title,body}).eq("id",editId)}else{let u=await sb.auth.getUser();if(u.error||!u.data.user)return say("noticeMsg","लॉगिन सत्र उपलब्ध नहीं है।");r=await sb.from("notices").insert({title,body,created_by:u.data.user.id})}if(r.error)say("noticeMsg","नोटिस सेव नहीं हुआ: "+r.error.message);else{say("noticeMsg",editId?"नोटिस अपडेट हो गया।":"नोटिस प्रकाशित हो गया।","success");noticeFormReset();await noticesLoad()}};
 $("noticeCancelBtn").onclick=noticeFormReset;
 
