@@ -118,6 +118,18 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
  .office-bearers-card .office-bearer-role{font-size:10px}
 }
 
+ .lib-dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+.lib-stat{background:#eff8ef;border:1px solid #d8e9dc;border-radius:14px;padding:13px 10px;text-align:center;min-width:0}
+.lib-stat small{display:block;color:#587363;font-size:12px;font-weight:650;line-height:1.4}
+.lib-stat b{display:block;color:#075b38;font-size:27px;margin-top:5px}
+.lib-report-card{margin:12px 0;padding:14px}
+.lib-report-card .row{gap:8px}
+.lib-report-card button{font-size:13px;padding:11px 7px}
+.lib-report-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
+.lib-report-table th,.lib-report-table td{border:1px solid #d9e3dc;padding:8px 6px;text-align:left;vertical-align:top}
+.lib-report-table th{background:#edf5ef;color:#174c35}
+@media(max-width:380px){.lib-report-card .row{flex-direction:column}}
+
 </style></head><body>
 <header><h1>VV-NRWS PHASE-2 NALANDA</h1><p>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसाइटी फेज-2 नालंदा</p></header><main>
 <div id="configWarning" class="card hidden"><b>सेटअप अधूरा है</b><p class="muted">config.js में Supabase Publishable Key भरें। Secret key कभी न डालें।</p></div>
@@ -293,6 +305,20 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
 <div id="libraryTab" class="card hidden">
   <h2>लघु पुस्तकालय / Community Library</h2>
   <p class="muted">पुस्तकें खोजें, पुस्तक लेने का आवेदन करें और अपने आवेदन की स्थिति देखें।</p>
+  <div class="lib-dashboard" aria-label="पुस्तकालय की स्थिति">
+    <div class="lib-stat"><small>कुल पुस्तकें (शीर्षक)</small><b id="libStatTitles">—</b></div>
+    <div class="lib-stat"><small>कुल प्रतियाँ</small><b id="libStatCopies">—</b></div>
+    <div class="lib-stat"><small>जारी प्रतियाँ</small><b id="libStatIssued">—</b></div>
+    <div class="lib-stat"><small>उपलब्ध प्रतियाँ</small><b id="libStatAvailable">—</b></div>
+  </div>
+  <div class="card lib-report-card">
+    <h3>पुस्तक सूची एवं रिपोर्ट / Library Report</h3>
+    <p class="muted">पूरी पुस्तक सूची देखें या डाउनलोड करें। PDF के लिए प्रिंट विंडो में “Save as PDF” चुनें।</p>
+    <div class="row"><button type="button" id="libViewReportBtn" class="secondary">पूरी सूची देखें</button><button type="button" id="libDownloadCsvBtn" class="secondary">Excel / CSV डाउनलोड</button></div>
+    <button type="button" id="libDownloadPdfBtn">PDF रिपोर्ट बनाएँ</button>
+    <p id="libReportMsg" class="muted" aria-live="polite"></p>
+    <div id="libFullBookList" class="hidden"></div>
+  </div>
   <div id="libraryAdminBox" class="card hidden">
     <h3>पुस्तकालय प्रबंधन / Library Admin</h3>
     <p class="muted">पुस्तकालय अध्यक्ष: श्री संजीत कुमार</p>
@@ -605,12 +631,57 @@ async function libraryBooksLoad(){
   box.textContent="पुस्तकें लोड हो रही हैं...";
   const {data,error}=await sb.from("library_books").select("id,book_code,title,author,category,total_copies,available_copies,is_active").eq("is_active",true).order("book_code");
   if(error){box.textContent="पुस्तक सूची नहीं खुली: "+error.message;return}
+  window.libraryBookRows=data||[];
+  renderLibrarySummary(window.libraryBookRows);
+  renderLibraryFullBookList(window.libraryBookRows);
   const q=($("libSearch")?.value||"").trim().toLowerCase();
   const rows=(data||[]).filter(b=>[b.book_code,b.title,b.author,b.category].some(v=>String(v||"").toLowerCase().includes(q)));
   box.innerHTML=rows.length?rows.map(b=>`<div class="item"><b>${esc(b.book_code)} — ${esc(b.title)}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>उपलब्ध प्रतियाँ: ${Number(b.available_copies)||0} / ${Number(b.total_copies)||0}<br><button type="button" data-lib-request="${esc(b.id)}" ${Number(b.available_copies)<1?"disabled":""}>पुस्तक लेने का आवेदन करें</button>${isLibraryAdmin()?` <button type="button" class="secondary" data-lib-deactivate="${esc(b.id)}">हटाएँ</button>`:""}</div>`).join(""):"कोई पुस्तक उपलब्ध नहीं है।";
   box.querySelectorAll("[data-lib-request]").forEach(btn=>btn.onclick=()=>libraryRequest(btn.dataset.libRequest));
   box.querySelectorAll("[data-lib-deactivate]").forEach(btn=>btn.onclick=()=>libraryDeactivate(btn.dataset.libDeactivate));
 }
+function renderLibrarySummary(rows){
+  const books=rows||[];
+  const titles=books.length;
+  const copies=books.reduce((n,b)=>n+(Number(b.total_copies)||0),0);
+  const available=books.reduce((n,b)=>n+(Number(b.available_copies)||0),0);
+  const issued=Math.max(0,copies-available);
+  $("libStatTitles").textContent=String(titles);
+  $("libStatCopies").textContent=String(copies);
+  $("libStatIssued").textContent=String(issued);
+  $("libStatAvailable").textContent=String(available);
+}
+function libraryReportRows(){return (window.libraryBookRows||[]).slice().sort((a,b)=>String(a.book_code||"").localeCompare(String(b.book_code||""),"en"));}
+function renderLibraryFullBookList(rows){
+  const box=$("libFullBookList");if(!box)return;
+  const books=libraryReportRows();
+  if(!books.length){box.innerHTML='<p class="muted">अभी कोई पुस्तक उपलब्ध नहीं है।</p>';return;}
+  box.innerHTML=`<div style="overflow-x:auto"><table class="lib-report-table"><thead><tr><th>क्रम</th><th>बुक कोड</th><th>पुस्तक का नाम</th><th>लेखक</th><th>वर्ग</th><th>कुल</th><th>उपलब्ध</th><th>जारी</th></tr></thead><tbody>${books.map((b,i)=>{const total=Number(b.total_copies)||0,available=Number(b.available_copies)||0;return `<tr><td>${i+1}</td><td>${esc(b.book_code||"—")}</td><td>${esc(b.title||"—")}</td><td>${esc(b.author||"—")}</td><td>${esc(b.category||"—")}</td><td>${total}</td><td>${available}</td><td>${Math.max(0,total-available)}</td></tr>`}).join("")}</tbody></table></div>`;
+}
+function libraryDownloadCsv(){
+  const books=libraryReportRows();if(!books.length){alert("डाउनलोड करने के लिए कोई पुस्तक उपलब्ध नहीं है।");return;}
+  const cols=["क्रम","बुक कोड","पुस्तक का नाम","लेखक","वर्ग","कुल प्रतियाँ","उपलब्ध प्रतियाँ","जारी प्रतियाँ"];
+  const rows=books.map((b,i)=>{const total=Number(b.total_copies)||0,available=Number(b.available_copies)||0;return [i+1,b.book_code||"",b.title||"",b.author||"",b.category||"",total,available,Math.max(0,total-available)]});
+  const csv="\uFEFF"+[cols,...rows].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
+  const a=document.createElement("a");a.href=url;a.download="VV-NRWS-Library-Book-List.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  $("libReportMsg").textContent="पुस्तक सूची CSV डाउनलोड शुरू हो गया है। इसे Excel में खोला जा सकता है।";
+}
+function libraryDownloadPdf(){
+  const books=libraryReportRows();if(!books.length){alert("PDF बनाने के लिए कोई पुस्तक उपलब्ध नहीं है।");return;}
+  const w=window.open("","_blank");if(!w){alert("PDF बनाने के लिए ब्राउज़र में पॉप-अप की अनुमति दें।");return;}
+  const total=books.reduce((n,b)=>n+(Number(b.total_copies)||0),0);
+  const available=books.reduce((n,b)=>n+(Number(b.available_copies)||0),0);
+  const issued=Math.max(0,total-available);
+  const body=books.map((b,i)=>{const t=Number(b.total_copies)||0,a=Number(b.available_copies)||0;return `<tr><td>${i+1}</td><td>${esc(b.book_code||"—")}</td><td>${esc(b.title||"—")}</td><td>${esc(b.author||"—")}</td><td>${esc(b.category||"—")}</td><td>${t}</td><td>${a}</td><td>${Math.max(0,t-a)}</td></tr>`}).join("");
+  w.document.write(`<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Library Book Register</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;color:#173d2b;font-size:11px}h1,h2,p{text-align:center;margin:5px}h1{font-size:18px}h2{font-size:15px}.summary{display:flex;justify-content:space-around;gap:12px;margin:16px 0;padding:10px;background:#eff8ef;border:1px solid #d8e9dc}.summary b{font-size:14px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #89978d;padding:6px;text-align:left}th{background:#edf5ef}tr{break-inside:avoid}.foot{text-align:center;margin-top:18px;color:#65746a;font-size:10px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><h1>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसाइटी फेज-2, नालंदा</h1><h2>लघु पुस्तकालय — संपूर्ण पुस्तक सूची / Library Book Register</h2><p>रिपोर्ट दिनांक: ${new Date().toLocaleDateString("hi-IN")}</p><div class="summary"><span>कुल पुस्तक शीर्षक: <b>${books.length}</b></span><span>कुल प्रतियाँ: <b>${total}</b></span><span>जारी: <b>${issued}</b></span><span>उपलब्ध: <b>${available}</b></span></div><table><thead><tr><th>क्रम</th><th>बुक कोड</th><th>पुस्तक का नाम</th><th>लेखक</th><th>वर्ग</th><th>कुल</th><th>उपलब्ध</th><th>जारी</th></tr></thead><tbody>${body}</tbody></table><p class="foot">VV-NRWS PHASE-2 NALANDA — पुस्तकालय अभिलेख</p><script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`);
+  w.document.close();
+  $("libReportMsg").textContent="PDF प्रिंट विंडो खुल गई है। वहाँ Save as PDF चुनें।";
+}
+$("libViewReportBtn")?.addEventListener("click",()=>{const box=$("libFullBookList");box.classList.toggle("hidden");$("libViewReportBtn").textContent=box.classList.contains("hidden")?"पूरी सूची देखें":"सूची छिपाएँ";});
+$("libDownloadCsvBtn")?.addEventListener("click",libraryDownloadCsv);
+$("libDownloadPdfBtn")?.addEventListener("click",libraryDownloadPdf);
+
 async function libraryRequest(bookId){
   if(!sb||profile?.status!=="approved")return;
   const {data:userData}=await sb.auth.getUser(); const uid=userData?.user?.id;
