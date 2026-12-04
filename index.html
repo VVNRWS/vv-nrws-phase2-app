@@ -131,7 +131,7 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
 @media(max-width:380px){.lib-report-card .row{flex-direction:column}}
 
 
-.lib-quote-card{margin:12px 0 18px;padding:18px 16px;border:1px solid #dce9df;border-radius:18px;background:linear-gradient(135deg,#f0f8ef,#e7f3e9);text-align:center}
+.public-book-cover{width:76px;height:108px;object-fit:cover;border-radius:8px;border:1px solid #d9e4dc;background:#f2f5f2;flex:0 0 76px}.public-book-row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #e5e9e6}.public-book-row .book-info{min-width:0;flex:1}.lib-quote-card{margin:12px 0 18px;padding:18px 16px;border:1px solid #dce9df;border-radius:18px;background:linear-gradient(135deg,#f0f8ef,#e7f3e9);text-align:center}
 .lib-quote-kicker{font-size:11px;font-weight:800;letter-spacing:.5px;color:#63816d;text-transform:uppercase}
 .lib-quote-text{font-size:17px;font-weight:650;line-height:1.75;color:#174c35;margin:10px 0}
 .lib-quote-by{font-size:13px;color:#64796a;font-weight:700;min-height:20px}
@@ -394,6 +394,8 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
       <label>लेखक</label><input id="libBookAuthor" maxlength="160" placeholder="लेखक का नाम">
       <label>वर्ग / Category</label><input id="libBookCategory" maxlength="100" placeholder="जैसे साहित्य, इतिहास">
       <label>कुल प्रतियाँ *</label><input id="libBookCopies" type="number" min="1" max="500" value="1">
+      <label>पुस्तक का कवर फोटो (वैकल्पिक)</label><input id="libBookCoverFile" type="file" accept="image/jpeg,image/png,image/webp">
+      <p class="muted">मोबाइल की Gallery से JPG, PNG या WEBP फोटो चुनें। अधिकतम आकार 5 MB।</p>
       <button type="button" id="libAddBookBtn">पुस्तक जोड़ें</button>
       <p id="libAdminMsg" class="error" aria-live="polite"></p>
       <h3>पुस्तक अनुरोध / Member Requests</h3>
@@ -464,7 +466,7 @@ async function loadPublicLibraryCatalogue(){
   if(!sb){count.textContent="पुस्तक सूची अभी उपलब्ध नहीं है।";list.textContent="Supabase सेटअप की जाँच करें।";return;}
   count.textContent="पुस्तक सूची लोड हो रही है...";
   const {data,error}=await sb.from("library_books")
-    .select("book_code,title,author,category,total_copies,available_copies")
+    .select("book_code,title,author,category,total_copies,available_copies,cover_image_url")
     .eq("is_active",true).order("book_code");
   if(error){count.textContent="पुस्तक सूची नहीं खुली।";list.textContent=error.message;return;}
   window.publicLibraryBooks=data||[];
@@ -475,7 +477,7 @@ function renderPublicLibraryCatalogue(){
   const q=($("publicLibSearch")?.value||"").trim().toLowerCase();
   const rows=q?all.filter(b=>[b.book_code,b.title,b.author,b.category].some(v=>String(v||"").toLowerCase().includes(q))):all;
   $("publicLibCount").textContent=`कुल ${all.length} पुस्तक शीर्षक | खोज परिणाम: ${rows.length}`;
-  $("publicLibList").innerHTML=rows.length?rows.map(b=>`<div class="item"><b>${esc(b.book_code||"—")} — ${esc(b.title||"—")}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>कुल प्रतियाँ: ${Number(b.total_copies)||0} | उपलब्ध: ${Number(b.available_copies)||0}</div>`).join(""):'<p class="muted">इस खोज से कोई पुस्तक नहीं मिली।</p>';
+  $("publicLibList").innerHTML=rows.length?rows.map(b=>`<div class="public-book-row">${b.cover_image_url?`<img class="public-book-cover" src="${esc(b.cover_image_url)}" alt="${esc(b.title||"पुस्तक कवर")}" loading="lazy" onerror="this.style.display='none'">`:`<div class="public-book-cover" style="display:grid;place-items:center;font-size:30px">📘</div>`}<div class="book-info"><b>${esc(b.book_code||"—")} — ${esc(b.title||"—")}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>कुल प्रतियाँ: ${Number(b.total_copies)||0} | उपलब्ध: ${Number(b.available_copies)||0}</div></div>`).join(""):'<p class="muted">इस खोज से कोई पुस्तक नहीं मिली।</p>';
 }
 
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -740,7 +742,7 @@ async function libraryLoad(){
 async function libraryBooksLoad(){
   const box=$("libBookList"); if(!box)return;
   box.textContent="पुस्तकें लोड हो रही हैं...";
-  const {data,error}=await sb.from("library_books").select("id,book_code,title,author,category,total_copies,available_copies,is_active").eq("is_active",true).order("book_code");
+  const {data,error}=await sb.from("library_books").select("id,book_code,title,author,category,total_copies,available_copies,is_active,cover_image_url").eq("is_active",true).order("book_code");
   if(error){box.textContent="पुस्तक सूची नहीं खुली: "+error.message;return}
   window.libraryBookRows=data||[];
   renderLibrarySummary(window.libraryBookRows);
@@ -748,9 +750,10 @@ async function libraryBooksLoad(){
   const q=($("libSearch")?.value||"").trim().toLowerCase();
   if(!q){box.textContent="किताब देखने के लिए पुस्तक का नाम, लेखक या बुक कोड लिखकर खोजें।";return;}
   const rows=(data||[]).filter(b=>[b.book_code,b.title,b.author,b.category].some(v=>String(v||"").toLowerCase().includes(q)));
-  box.innerHTML=rows.length?rows.map(b=>`<div class="item"><b>${esc(b.book_code)} — ${esc(b.title)}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>उपलब्ध प्रतियाँ: ${Number(b.available_copies)||0} / ${Number(b.total_copies)||0}<br><button type="button" data-lib-request="${esc(b.id)}" ${Number(b.available_copies)<1?"disabled":""}>पुस्तक लेने का आवेदन करें</button>${isLibraryAdmin()?` <button type="button" class="secondary" data-lib-deactivate="${esc(b.id)}">हटाएँ</button>`:""}</div>`).join(""):"आपकी खोज से कोई पुस्तक नहीं मिली।";
+  box.innerHTML=rows.length?rows.map(b=>`<div class="item">${b.cover_image_url?`<img class="public-book-cover" src="${esc(b.cover_image_url)}" alt="कवर" loading="lazy">`:`<div class="public-book-cover" style="display:grid;place-items:center;font-size:30px">📘</div>`}<br><b>${esc(b.book_code)} — ${esc(b.title)}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>उपलब्ध प्रतियाँ: ${Number(b.available_copies)||0} / ${Number(b.total_copies)||0}<br><button type="button" data-lib-request="${esc(b.id)}" ${Number(b.available_copies)<1?"disabled":""}>पुस्तक लेने का आवेदन करें</button>${isLibraryAdmin()?` <button type="button" class="secondary" data-lib-cover="${esc(b.id)}" data-current-url="${esc(b.cover_image_url||"")}">कवर फोटो बदलें</button> <button type="button" class="secondary" data-lib-deactivate="${esc(b.id)}">हटाएँ</button>`:""}</div>`).join(""):"आपकी खोज से कोई पुस्तक नहीं मिली।";
   box.querySelectorAll("[data-lib-request]").forEach(btn=>btn.onclick=()=>libraryRequest(btn.dataset.libRequest));
   box.querySelectorAll("[data-lib-deactivate]").forEach(btn=>btn.onclick=()=>libraryDeactivate(btn.dataset.libDeactivate));
+  box.querySelectorAll("[data-lib-cover]").forEach(btn=>btn.onclick=()=>libraryUpdateCover(btn.dataset.libCover,btn.dataset.currentUrl||""));
 }
 function renderLibrarySummary(rows){
   const books=rows||[];
@@ -922,6 +925,42 @@ async function libraryReturn(id){
   if(error){alert("वापसी दर्ज नहीं हुई: "+error.message);return}
   await libraryAdminRequestsLoad();await libraryMyRequestsLoad();await libraryBooksLoad();if(window.libraryCirculationRows)await libraryLoadCirculationHistory();
 }
+
+const LIBRARY_COVER_BUCKET="library-covers",LIBRARY_COVER_MAX_SIZE=5*1024*1024;
+function libraryCoverFileValid(file){
+  if(!file)return "";
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type))return "कृपया JPG, PNG या WEBP फोटो चुनें।";
+  if(file.size>LIBRARY_COVER_MAX_SIZE)return "फोटो का आकार 5 MB से कम रखें।";
+  return "";
+}
+async function libraryUploadCover(file){
+  if(!file)return null;
+  const userResult=await sb.auth.getUser();
+  const user=userResult.data?.user;
+  if(userResult.error||!user)throw new Error("लॉगिन सत्र उपलब्ध नहीं है। कृपया दोबारा लॉगिन करें।");
+  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+  const path=`${user.id}/${Date.now()}_${crypto.randomUUID()}.${ext}`;
+  const up=await sb.storage.from(LIBRARY_COVER_BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+  if(up.error)throw up.error;
+  const publicResult=sb.storage.from(LIBRARY_COVER_BUCKET).getPublicUrl(path);
+  return publicResult.data.publicUrl;
+}
+async function libraryUpdateCover(id,currentUrl){
+  if(!isLibraryAdmin())return;
+  const picker=document.createElement("input");picker.type="file";picker.accept="image/jpeg,image/png,image/webp";
+  picker.onchange=async()=>{
+    const file=picker.files?.[0];if(!file)return;
+    const invalid=libraryCoverFileValid(file);if(invalid){alert(invalid);return;}
+    try{
+      const url=await libraryUploadCover(file);
+      const {error}=await sb.from("library_books").update({cover_image_url:url}).eq("id",id);
+      if(error)throw error;
+      await libraryBooksLoad();alert("पुस्तक का कवर फोटो अपडेट हो गया।");
+    }catch(e){alert("कवर फोटो सेव नहीं हुआ: "+(e.message||e));}
+  };
+  picker.click();
+}
+
 async function libraryDeactivate(id){
   if(!isLibraryAdmin()||!confirm("क्या इस पुस्तक को सूची से हटाना चाहते हैं?"))return;
   const {error}=await sb.from("library_books").update({is_active:false}).eq("id",id);
@@ -931,11 +970,19 @@ async function libraryAddBook(){
   if(!isLibraryAdmin())return;
   const title=$("libBookTitle").value.trim(),copies=Number($("libBookCopies").value);
   if(!title||!Number.isInteger(copies)||copies<1){say("libAdminMsg","पुस्तक का नाम और कुल प्रतियाँ सही भरें।");return}
-  const {error}=await sb.from("library_books").insert({title,author:$("libBookAuthor").value.trim()||null,category:$("libBookCategory").value.trim()||null,total_copies:copies,available_copies:copies});
-  if(error){say("libAdminMsg","पुस्तक सेव नहीं हुई: "+error.message);return}
-  $("libBookTitle").value="";$("libBookAuthor").value="";$("libBookCategory").value="";$("libBookCopies").value="1";
-  say("libAdminMsg","पुस्तक सफलतापूर्वक जोड़ दी गई।","success");await libraryBooksLoad();
+  const coverFile=$("libBookCoverFile").files?.[0]||null;
+  const invalid=libraryCoverFileValid(coverFile);if(invalid){say("libAdminMsg",invalid);return;}
+  const addButton=$("libAddBookBtn");addButton.disabled=true;addButton.textContent="पुस्तक सेव हो रही है...";
+  try{
+    const coverUrl=coverFile?await libraryUploadCover(coverFile):null;
+    const {error}=await sb.from("library_books").insert({title,author:$("libBookAuthor").value.trim()||null,category:$("libBookCategory").value.trim()||null,total_copies:copies,available_copies:copies,cover_image_url:coverUrl});
+    if(error)throw error;
+    $("libBookTitle").value="";$("libBookAuthor").value="";$("libBookCategory").value="";$("libBookCopies").value="1";$("libBookCoverFile").value="";
+    say("libAdminMsg","पुस्तक और उसका कवर फोटो सफलतापूर्वक जोड़ दिया गया।","success");await libraryBooksLoad();
+  }catch(e){say("libAdminMsg","पुस्तक सेव नहीं हुई: "+(e.message||e));}
+  finally{addButton.disabled=false;addButton.textContent="पुस्तक जोड़ें";}
 }
+
 $("libAddBookBtn")?.addEventListener("click",libraryAddBook);
 $("libRefreshBtn")?.addEventListener("click",libraryBooksLoad);
 $("libRefreshRequestsBtn")?.addEventListener("click",libraryAdminRequestsLoad);
