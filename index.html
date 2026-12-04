@@ -304,40 +304,58 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
 
 <div id="libraryTab" class="card hidden">
   <h2>लघु पुस्तकालय / Community Library</h2>
-  <p class="muted">पुस्तकें खोजें, पुस्तक लेने का आवेदन करें और अपने आवेदन की स्थिति देखें।</p>
-  <div class="lib-dashboard" aria-label="पुस्तकालय की स्थिति">
-    <div class="lib-stat"><small>कुल पुस्तकें (शीर्षक)</small><b id="libStatTitles">—</b></div>
-    <div class="lib-stat"><small>कुल प्रतियाँ</small><b id="libStatCopies">—</b></div>
-    <div class="lib-stat"><small>जारी प्रतियाँ</small><b id="libStatIssued">—</b></div>
-    <div class="lib-stat"><small>उपलब्ध प्रतियाँ</small><b id="libStatAvailable">—</b></div>
+  <p class="muted">नीचे दिए गए टैब को दबाकर संबंधित जानकारी खोलें।</p>
+  <div class="lib-section-tabs" role="tablist" aria-label="पुस्तकालय के विभाग">
+    <button type="button" class="lib-section-tab active" data-lib-panel="dashboard" role="tab" aria-selected="true">डैशबोर्ड</button>
+    <button type="button" class="lib-section-tab" data-lib-panel="search" role="tab" aria-selected="false">पुस्तक खोजें</button>
+    <button type="button" class="lib-section-tab" data-lib-panel="myrequests" role="tab" aria-selected="false">मेरे आवेदन</button>
+    <button type="button" class="lib-section-tab" data-lib-panel="report" role="tab" aria-selected="false">रिपोर्ट / PDF</button>
+    <button type="button" id="libAdminTabButton" class="lib-section-tab hidden" data-lib-panel="admin" role="tab" aria-selected="false">प्रबंधन</button>
   </div>
-  <div class="card lib-report-card">
-    <h3>पुस्तक सूची एवं रिपोर्ट / Library Report</h3>
-    <p class="muted">पूरी पुस्तक सूची देखें या डाउनलोड करें। PDF के लिए प्रिंट विंडो में “Save as PDF” चुनें।</p>
-    <div class="row"><button type="button" id="libViewReportBtn" class="secondary">पूरी सूची देखें</button><button type="button" id="libDownloadCsvBtn" class="secondary">Excel / CSV डाउनलोड</button></div>
-    <button type="button" id="libDownloadPdfBtn">PDF रिपोर्ट बनाएँ</button>
-    <p id="libReportMsg" class="muted" aria-live="polite"></p>
-    <div id="libFullBookList" class="hidden"></div>
-  </div>
-  <div id="libraryAdminBox" class="card hidden">
-    <h3>पुस्तकालय प्रबंधन / Library Admin</h3>
-    <p class="muted">पुस्तकालय अध्यक्ष: श्री संजीत कुमार</p>
-    <label>पुस्तक का नाम *</label><input id="libBookTitle" maxlength="200" placeholder="पुस्तक का नाम">
-    <label>लेखक</label><input id="libBookAuthor" maxlength="160" placeholder="लेखक का नाम">
-    <label>वर्ग / Category</label><input id="libBookCategory" maxlength="100" placeholder="जैसे साहित्य, इतिहास">
-    <label>कुल प्रतियाँ *</label><input id="libBookCopies" type="number" min="1" max="500" value="1">
-    <button type="button" id="libAddBookBtn">पुस्तक जोड़ें</button>
-    <p id="libAdminMsg" class="error" aria-live="polite"></p>
-    <h3>पुस्तक अनुरोध / Member Requests</h3>
-    <button type="button" class="secondary" id="libRefreshRequestsBtn">अनुरोध रिफ्रेश करें</button>
-    <div id="libAdminRequests"></div>
-  </div>
-  <h3>उपलब्ध पुस्तकें / Books</h3>
-  <input id="libSearch" placeholder="पुस्तक या लेखक से खोजें">
-  <button type="button" class="secondary" id="libRefreshBtn">पुस्तक सूची रिफ्रेश करें</button>
-  <div id="libBookList" class="muted">पुस्तक सूची लोड हो रही है...</div>
-  <h3>मेरे आवेदन / My Requests</h3>
-  <div id="libMyRequests" class="muted">आपके आवेदन यहाँ दिखेंगे।</div>
+  <section id="libPanelDashboard" class="lib-section-panel" role="tabpanel">
+    <h3>पुस्तकालय की स्थिति</h3>
+    <div class="lib-dashboard" aria-label="पुस्तकालय की स्थिति">
+      <div class="lib-stat"><small>कुल पुस्तकें (शीर्षक)</small><b id="libStatTitles">—</b></div>
+      <div class="lib-stat"><small>कुल प्रतियाँ</small><b id="libStatCopies">—</b></div>
+      <div class="lib-stat"><small>जारी प्रतियाँ</small><b id="libStatIssued">—</b></div>
+      <div class="lib-stat"><small>उपलब्ध प्रतियाँ</small><b id="libStatAvailable">—</b></div>
+    </div>
+  </section>
+  <section id="libPanelSearch" class="lib-section-panel hidden" role="tabpanel">
+    <h3>उपलब्ध पुस्तकें / Books</h3>
+    <input id="libSearch" placeholder="पुस्तक, लेखक या बुक कोड से खोजें">
+    <button type="button" class="secondary" id="libRefreshBtn">पुस्तक सूची रिफ्रेश करें</button>
+    <div id="libBookList" class="muted">किताब देखने के लिए ऊपर पुस्तक का नाम, लेखक या बुक कोड लिखकर खोजें।</div>
+  </section>
+  <section id="libPanelMyRequests" class="lib-section-panel hidden" role="tabpanel">
+    <h3>मेरे आवेदन / My Requests</h3>
+    <div id="libMyRequests" class="muted">आपके आवेदन यहाँ दिखेंगे।</div>
+  </section>
+  <section id="libPanelReport" class="lib-section-panel hidden" role="tabpanel">
+    <div class="card lib-report-card">
+      <h3>पुस्तक सूची एवं रिपोर्ट / Library Report</h3>
+      <p class="muted">पूरी पुस्तक सूची देखें या डाउनलोड करें। PDF के लिए प्रिंट विंडो में “Save as PDF” चुनें।</p>
+      <div class="row"><button type="button" id="libViewReportBtn" class="secondary">पूरी सूची देखें</button><button type="button" id="libDownloadCsvBtn" class="secondary">Excel / CSV डाउनलोड</button></div>
+      <button type="button" id="libDownloadPdfBtn">PDF रिपोर्ट बनाएँ</button>
+      <p id="libReportMsg" class="muted" aria-live="polite"></p>
+      <div id="libFullBookList" class="hidden"></div>
+    </div>
+  </section>
+  <section id="libPanelAdmin" class="lib-section-panel hidden" role="tabpanel">
+    <div id="libraryAdminBox" class="card hidden">
+      <h3>पुस्तकालय प्रबंधन / Library Admin</h3>
+      <p class="muted">पुस्तकालय अध्यक्ष: श्री संजीत कुमार</p>
+      <label>पुस्तक का नाम *</label><input id="libBookTitle" maxlength="200" placeholder="पुस्तक का नाम">
+      <label>लेखक</label><input id="libBookAuthor" maxlength="160" placeholder="लेखक का नाम">
+      <label>वर्ग / Category</label><input id="libBookCategory" maxlength="100" placeholder="जैसे साहित्य, इतिहास">
+      <label>कुल प्रतियाँ *</label><input id="libBookCopies" type="number" min="1" max="500" value="1">
+      <button type="button" id="libAddBookBtn">पुस्तक जोड़ें</button>
+      <p id="libAdminMsg" class="error" aria-live="polite"></p>
+      <h3>पुस्तक अनुरोध / Member Requests</h3>
+      <button type="button" class="secondary" id="libRefreshRequestsBtn">अनुरोध रिफ्रेश करें</button>
+      <div id="libAdminRequests"></div>
+    </div>
+  </section>
 </div>
 
 <div id="adminTabPanel" class="card hidden"><h2>लंबित सदस्य पंजीकरण</h2><div id="pendingList"></div><h2 style="margin-top:18px">सदस्य सूची</h2><div id="memberList" class="muted">सदस्य सूची लोड हो रही है...</div><div id="editMemberBox" class="card hidden"><h2>सदस्य विवरण संपादित करें</h2><input id="editMemberId" type="hidden"><label>पूरा नाम</label><input id="editMemberName"><label>मकान/फ्लैट नंबर</label><input id="editMemberHouse"><label>मोबाइल नंबर (वैकल्पिक)</label><input id="editMemberMobile" type="tel" inputmode="numeric" maxlength="10"><label>ईमेल</label><input id="editMemberEmail" type="email"><button id="saveMemberBtn">विवरण सेव करें</button><button id="cancelMemberBtn" class="secondary">रद्द करें</button><p id="editMemberMsg" class="error"></p></div>
@@ -622,6 +640,8 @@ function libStatus(s){return ({pending:"लंबित",approved:"स्वी�
 async function libraryLoad(){
   if(!sb||profile?.status!=="approved")return;
   $("libraryAdminBox").classList.toggle("hidden",!isLibraryAdmin());
+  $("libAdminTabButton")?.classList.toggle("hidden",!isLibraryAdmin());
+  setLibraryPanel("dashboard");
   await libraryBooksLoad();
   await libraryMyRequestsLoad();
   if(isLibraryAdmin())await libraryAdminRequestsLoad();
@@ -635,9 +655,8 @@ async function libraryBooksLoad(){
   renderLibrarySummary(window.libraryBookRows);
   renderLibraryFullBookList(window.libraryBookRows);
   const q=($("libSearch")?.value||"").trim().toLowerCase();
-  if(!q){box.innerHTML='<p class="muted">किताब देखने के लिए ऊपर पुस्तक का नाम, लेखक या बुक कोड (जैसे BK-008) लिखकर खोजें। पूरी सूची पुस्तकालय रिपोर्ट में उपलब्ध है।</p>';return;}
   const rows=(data||[]).filter(b=>[b.book_code,b.title,b.author,b.category].some(v=>String(v||"").toLowerCase().includes(q)));
-  box.innerHTML=rows.length?rows.map(b=>`<div class="item"><b>${esc(b.book_code)} — ${esc(b.title)}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>उपलब्ध प्रतियाँ: ${Number(b.available_copies)||0} / ${Number(b.total_copies)||0}<br><button type="button" data-lib-request="${esc(b.id)}" ${Number(b.available_copies)<1?"disabled":""}>पुस्तक लेने का आवेदन करें</button>${isLibraryAdmin()?` <button type="button" class="secondary" data-lib-deactivate="${esc(b.id)}">हटाएँ</button>`:""}</div>`).join(""):"आपकी खोज से कोई पुस्तक नहीं मिली। नाम या बुक कोड जाँचकर फिर प्रयास करें।";
+  box.innerHTML=rows.length?rows.map(b=>`<div class="item"><b>${esc(b.book_code)} — ${esc(b.title)}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>उपलब्ध प्रतियाँ: ${Number(b.available_copies)||0} / ${Number(b.total_copies)||0}<br><button type="button" data-lib-request="${esc(b.id)}" ${Number(b.available_copies)<1?"disabled":""}>पुस्तक लेने का आवेदन करें</button>${isLibraryAdmin()?` <button type="button" class="secondary" data-lib-deactivate="${esc(b.id)}">हटाएँ</button>`:""}</div>`).join(""):"कोई पुस्तक उपलब्ध नहीं है।";
   box.querySelectorAll("[data-lib-request]").forEach(btn=>btn.onclick=()=>libraryRequest(btn.dataset.libRequest));
   box.querySelectorAll("[data-lib-deactivate]").forEach(btn=>btn.onclick=()=>libraryDeactivate(btn.dataset.libDeactivate));
 }
@@ -675,7 +694,13 @@ function libraryDownloadPdf(){
   const available=books.reduce((n,b)=>n+(Number(b.available_copies)||0),0);
   const issued=Math.max(0,total-available);
   const body=books.map((b,i)=>{const t=Number(b.total_copies)||0,a=Number(b.available_copies)||0;return `<tr><td>${i+1}</td><td>${esc(b.book_code||"—")}</td><td>${esc(b.title||"—")}</td><td>${esc(b.author||"—")}</td><td>${esc(b.category||"—")}</td><td>${t}</td><td>${a}</td><td>${Math.max(0,t-a)}</td></tr>`}).join("");
-  w.document.write(`<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Library Book Register</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;color:#173d2b;font-size:11px}h1,h2,p{text-align:center;margin:5px}h1{font-size:18px}h2{font-size:15px}.summary{display:flex;justify-content:space-around;gap:12px;margin:16px 0;padding:10px;background:#eff8ef;border:1px solid #d8e9dc}.summary b{font-size:14px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #89978d;padding:6px;text-align:left}th{background:#edf5ef}tr{break-inside:avoid}.foot{text-align:center;margin-top:18px;color:#65746a;font-size:10px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><h1>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसाइटी फेज-2, नालंदा</h1><h2>लघु पुस्तकालय — संपूर्ण पुस्तक सूची / Library Book Register</h2><p>रिपोर्ट दिनांक: ${new Date().toLocaleDateString("hi-IN")}</p><div class="summary"><span>कुल पुस्तक शीर्षक: <b>${books.length}</b></span><span>कुल प्रतियाँ: <b>${total}</b></span><span>जारी: <b>${issued}</b></span><span>उपलब्ध: <b>${available}</b></span></div><table><thead><tr><th>क्रम</th><th>बुक कोड</th><th>पुस्तक का नाम</th><th>लेखक</th><th>वर्ग</th><th>कुल</th><th>उपलब्ध</th><th>जारी</th></tr></thead><tbody>${body}</tbody></table><p class="foot">VV-NRWS PHASE-2 NALANDA — पुस्तकालय अभिलेख</p><script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`);
+  w.document.write(`<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Library Book Register</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;color:#173d2b;font-size:11px}h1,h2,p{text-align:center;margin:5px}h1{font-size:18px}h2{font-size:15px}.summary{display:flex;justify-content:space-around;gap:12px;margin:16px 0;padding:10px;background:#eff8ef;border:1px solid #d8e9dc}.summary b{font-size:14px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #89978d;padding:6px;text-align:left}th{background:#edf5ef}tr{break-inside:avoid}.foot{text-align:center;margin-top:18px;color:#65746a;font-size:10px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.lib-section-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+.lib-section-tab{margin:0!important;min-width:0;padding:12px 8px!important;font-size:14px!important;line-height:1.25;border:1px solid #d8e7df!important;background:#edf5f0!important;color:#155c45!important}
+.lib-section-tab.active{background:#176b52!important;color:#fff!important;border-color:#176b52!important}
+.lib-section-panel{padding-top:4px}
+@media(min-width:600px){.lib-section-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style></head><body><h1>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसाइटी फेज-2, नालंदा</h1><h2>लघु पुस्तकालय — संपूर्ण पुस्तक सूची / Library Book Register</h2><p>रिपोर्ट दिनांक: ${new Date().toLocaleDateString("hi-IN")}</p><div class="summary"><span>कुल पुस्तक शीर्षक: <b>${books.length}</b></span><span>कुल प्रतियाँ: <b>${total}</b></span><span>जारी: <b>${issued}</b></span><span>उपलब्ध: <b>${available}</b></span></div><table><thead><tr><th>क्रम</th><th>बुक कोड</th><th>पुस्तक का नाम</th><th>लेखक</th><th>वर्ग</th><th>कुल</th><th>उपलब्ध</th><th>जारी</th></tr></thead><tbody>${body}</tbody></table><p class="foot">VV-NRWS PHASE-2 NALANDA — पुस्तकालय अभिलेख</p><script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`);
   w.document.close();
   $("libReportMsg").textContent="PDF प्रिंट विंडो खुल गई है। वहाँ Save as PDF चुनें।";
 }
@@ -749,6 +774,17 @@ $("libAddBookBtn")?.addEventListener("click",libraryAddBook);
 $("libRefreshBtn")?.addEventListener("click",libraryBooksLoad);
 $("libRefreshRequestsBtn")?.addEventListener("click",libraryAdminRequestsLoad);
 $("libSearch")?.addEventListener("input",libraryBooksLoad);
+function setLibraryPanel(name){
+  const names=["dashboard","search","myrequests","report","admin"];
+  if(name==="admin"&&!isLibraryAdmin())name="dashboard";
+  names.forEach(key=>{
+    const panel=$("libPanel"+key.charAt(0).toUpperCase()+key.slice(1));
+    const tab=document.querySelector('[data-lib-panel="'+key+'"]');
+    if(panel)panel.classList.toggle("hidden",key!==name);
+    if(tab){tab.classList.toggle("active",key===name);tab.setAttribute("aria-selected",key===name?"true":"false");}
+  });
+}
+document.querySelectorAll("[data-lib-panel]").forEach(tab=>tab.addEventListener("click",()=>setLibraryPanel(tab.dataset.libPanel)));
 
 async function openSocietyReport(download=false){
   const msg=$("reportPdfMsg");
