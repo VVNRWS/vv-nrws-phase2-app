@@ -353,6 +353,17 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
       <button type="button" id="libDownloadPdfBtn">PDF रिपोर्ट बनाएँ</button>
       <p id="libReportMsg" class="muted" aria-live="polite"></p>
       <div id="libFullBookList" class="hidden"></div>
+      <div id="libCirculationReportBox" class="card" style="margin-top:14px">
+        <h3>पुस्तक जारी-वापसी विवरण / Circulation History</h3>
+        <p class="muted">यह विस्तृत रजिस्टर केवल पुस्तकालय अध्यक्ष देख सकेंगे। इसमें जारी करने की तारीख, वापसी की तारीख और सदस्य के पास रहने के दिनों की संख्या होगी।</p>
+        <div class="row">
+          <button type="button" class="secondary" id="libLoadCirculationBtn">जारी-वापसी रिपोर्ट देखें</button>
+          <button type="button" class="secondary" id="libCirculationCsvBtn">इतिहास CSV डाउनलोड</button>
+        </div>
+        <button type="button" id="libCirculationPdfBtn">जारी-वापसी PDF रिपोर्ट</button>
+        <p id="libCirculationMsg" class="muted" aria-live="polite"></p>
+        <div id="libCirculationList" class="hidden"></div>
+      </div>
     </div>
   </section>
   <section id="libPanelAdmin" class="lib-section-panel hidden" role="tabpanel">
@@ -664,6 +675,7 @@ async function libraryLoad(){
   if(!sb||profile?.status!=="approved")return;
   $("libraryAdminBox").classList.toggle("hidden",!isLibraryAdmin());
   $("libAdminTabButton")?.classList.toggle("hidden",!isLibraryAdmin());
+  $("libCirculationReportBox")?.classList.toggle("hidden",!isLibraryAdmin());
   setLibraryPanel("search");
   await libraryBooksLoad();
   await libraryMyRequestsLoad();
@@ -732,6 +744,80 @@ function libraryDownloadPdf(){
 $("libViewReportBtn")?.addEventListener("click",()=>{const box=$("libFullBookList");box.classList.toggle("hidden");$("libViewReportBtn").textContent=box.classList.contains("hidden")?"पूरी सूची देखें":"सूची छिपाएँ";});
 $("libDownloadCsvBtn")?.addEventListener("click",libraryDownloadCsv);
 $("libDownloadPdfBtn")?.addEventListener("click",libraryDownloadPdf);
+$("libLoadCirculationBtn")?.addEventListener("click",libraryLoadCirculationHistory);
+$("libCirculationCsvBtn")?.addEventListener("click",libraryDownloadCirculationCsv);
+$("libCirculationPdfBtn")?.addEventListener("click",libraryDownloadCirculationPdf);
+
+
+function libDateOnly(value){
+  if(!value)return null;
+  const part=String(value).slice(0,10).split("-");
+  if(part.length!==3)return null;
+  const [y,m,d]=part.map(Number);
+  if(!y||!m||!d)return null;
+  return Date.UTC(y,m-1,d);
+}
+function libDateLabel(value){
+  if(!value)return "—";
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?"—":d.toLocaleDateString("hi-IN");
+}
+function libDaysHeld(issuedAt,returnedAt){
+  const start=libDateOnly(issuedAt);
+  const end=libDateOnly(returnedAt)||libDateOnly(new Date().toISOString());
+  if(start===null||end===null)return "—";
+  return Math.max(0,Math.floor((end-start)/86400000));
+}
+function libraryCirculationRows(){
+  return (window.libraryCirculationRows||[]).slice().sort((a,b)=>String(b.issued_at||"").localeCompare(String(a.issued_at||"")));
+}
+async function libraryLoadCirculationHistory(){
+  if(!isLibraryAdmin())return;
+  const box=$("libCirculationList"),msg=$("libCirculationMsg");
+  if(!box)return;
+  msg.textContent="जारी-वापसी रिकॉर्ड लोड हो रहे हैं...";
+  box.classList.remove("hidden");
+  const {data,error}=await sb.from("library_requests")
+    .select("id,status,requested_at,issued_at,due_date,returned_at,profiles(full_name,house_no,mobile_number),library_books(book_code,title)")
+    .not("issued_at","is",null)
+    .order("issued_at",{ascending:false});
+  if(error){msg.textContent="रिपोर्ट नहीं खुली: "+error.message;box.textContent="";return;}
+  window.libraryCirculationRows=data||[];
+  const rows=libraryCirculationRows();
+  if(!rows.length){box.innerHTML='<p class="muted">अभी तक कोई पुस्तक जारी नहीं की गई है।</p>';msg.textContent="";return;}
+  box.innerHTML=`<div style="overflow-x:auto"><table class="lib-report-table"><thead><tr><th>बुक कोड / पुस्तक</th><th>सदस्य / मकान</th><th>मोबाइल</th><th>जारी तिथि</th><th>वापसी की अंतिम तिथि</th><th>वास्तविक वापसी</th><th>रखी अवधि (दिन)</th><th>स्थिति</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.library_books?.book_code||"—")} — ${esc(r.library_books?.title||"—")}</td><td>${esc(r.profiles?.full_name||"—")} / ${esc(r.profiles?.house_no||"—")}</td><td>${esc(r.profiles?.mobile_number||"—")}</td><td>${libDateLabel(r.issued_at)}</td><td>${r.due_date?libDateLabel(r.due_date):"—"}</td><td>${libDateLabel(r.returned_at)}</td><td>${libDaysHeld(r.issued_at,r.returned_at)}</td><td>${esc(libStatus(r.status))}</td></tr>`).join("")}</tbody></table></div>`;
+  msg.textContent=`कुल ${rows.length} जारी करने के रिकॉर्ड मिले। जारी पुस्तक अभी सदस्य के पास है तो अवधि आज तक गिनी गई है।`;
+}
+function libraryCirculationExportRows(){
+  return libraryCirculationRows().map((r,i)=>[
+    i+1,r.library_books?.book_code||"",r.library_books?.title||"",
+    r.profiles?.full_name||"",r.profiles?.house_no||"",r.profiles?.mobile_number||"",
+    libDateLabel(r.issued_at),r.due_date?libDateLabel(r.due_date):"",
+    libDateLabel(r.returned_at),libDaysHeld(r.issued_at,r.returned_at),libStatus(r.status)
+  ]);
+}
+function libraryDownloadCirculationCsv(){
+  if(!isLibraryAdmin()){alert("यह रिपोर्ट केवल पुस्तकालय अध्यक्ष के लिए है।");return;}
+  if(!window.libraryCirculationRows){alert("पहले 'जारी-वापसी रिपोर्ट देखें' दबाएँ।");return;}
+  const rows=libraryCirculationExportRows();
+  const cols=["क्रम","बुक कोड","पुस्तक का नाम","सदस्य","मकान/फ्लैट","मोबाइल","जारी तिथि","वापसी की अंतिम तिथि","वास्तविक वापसी तिथि","सदस्य के पास दिन","स्थिति"];
+  const csv="\uFEFF"+[cols,...rows].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
+  const a=document.createElement("a");a.href=url;a.download="VV-NRWS-Library-Circulation-History.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  $("libCirculationMsg").textContent="जारी-वापसी इतिहास CSV डाउनलोड शुरू हो गया है।";
+}
+function libraryDownloadCirculationPdf(){
+  if(!isLibraryAdmin()){alert("यह रिपोर्ट केवल पुस्तकालय अध्यक्ष के लिए है।");return;}
+  if(!window.libraryCirculationRows){alert("पहले 'जारी-वापसी रिपोर्ट देखें' दबाएँ।");return;}
+  const rows=libraryCirculationRows();
+  if(!rows.length){alert("अभी जारी-वापसी का कोई रिकॉर्ड नहीं है।");return;}
+  const body=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.library_books?.book_code||"—")} — ${esc(r.library_books?.title||"—")}</td><td>${esc(r.profiles?.full_name||"—")} / ${esc(r.profiles?.house_no||"—")}</td><td>${esc(r.profiles?.mobile_number||"—")}</td><td>${libDateLabel(r.issued_at)}</td><td>${r.due_date?libDateLabel(r.due_date):"—"}</td><td>${libDateLabel(r.returned_at)}</td><td>${libDaysHeld(r.issued_at,r.returned_at)}</td><td>${esc(libStatus(r.status))}</td></tr>`).join("");
+  const w=window.open("","_blank");
+  if(!w){alert("PDF बनाने के लिए ब्राउज़र में पॉप-अप की अनुमति दें।");return;}
+  w.document.write(`<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>Library Circulation History</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;color:#173d2b;font-size:10px}h1,h2,p{text-align:center;margin:5px}h1{font-size:17px}h2{font-size:14px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #89978d;padding:5px;text-align:left}th{background:#edf5ef}tr{break-inside:avoid}.foot{text-align:center;margin-top:14px;color:#65746a}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><h1>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसाइटी फेज-2, नालंदा</h1><h2>लघु पुस्तकालय — जारी-वापसी रजिस्टर</h2><p>रिपोर्ट दिनांक: ${new Date().toLocaleDateString("hi-IN")} | कुल रिकॉर्ड: ${rows.length}</p><table><thead><tr><th>क्रम</th><th>पुस्तक</th><th>सदस्य / मकान</th><th>मोबाइल</th><th>जारी तिथि</th><th>अंतिम तिथि</th><th>वापसी तिथि</th><th>रखे दिन</th><th>स्थिति</th></tr></thead><tbody>${body}</tbody></table><p class="foot">अवधि जारी तिथि से वास्तविक वापसी तिथि तक; जारी पुस्तक की अवधि आज तक गिनी गई है।</p><script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`);
+  w.document.close();
+  $("libCirculationMsg").textContent="PDF प्रिंट विंडो खुल गई है। वहाँ Save as PDF चुनें।";
+}
 
 async function libraryRequest(bookId){
   if(!sb||profile?.status!=="approved")return;
@@ -773,13 +859,13 @@ async function libraryIssue(id){
   const due=$("libDue_"+id)?.value;if(!due){alert("वापसी की अंतिम तारीख चुनें।");return}
   const {error}=await sb.rpc("library_issue_book",{p_request_id:id,p_due_date:due});
   if(error){alert("पुस्तक जारी नहीं हुई: "+error.message);return}
-  await libraryAdminRequestsLoad();await libraryMyRequestsLoad();await libraryBooksLoad();
+  await libraryAdminRequestsLoad();await libraryMyRequestsLoad();await libraryBooksLoad();if(window.libraryCirculationRows)await libraryLoadCirculationHistory();
 }
 async function libraryReturn(id){
   if(!isLibraryAdmin())return;
   const {error}=await sb.rpc("library_return_book",{p_request_id:id});
   if(error){alert("वापसी दर्ज नहीं हुई: "+error.message);return}
-  await libraryAdminRequestsLoad();await libraryMyRequestsLoad();await libraryBooksLoad();
+  await libraryAdminRequestsLoad();await libraryMyRequestsLoad();await libraryBooksLoad();if(window.libraryCirculationRows)await libraryLoadCirculationHistory();
 }
 async function libraryDeactivate(id){
   if(!isLibraryAdmin()||!confirm("क्या इस पुस्तक को सूची से हटाना चाहते हैं?"))return;
