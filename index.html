@@ -143,6 +143,17 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
 <header><h1>VV-NRWS PHASE-2 NALANDA</h1><p>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसाइटी फेज-2 नालंदा</p></header><main>
 <div id="configWarning" class="card hidden"><b>सेटअप अधूरा है</b><p class="muted">config.js में Supabase Publishable Key भरें। Secret key कभी न डालें।</p></div>
 <section id="verifySection" class="card hidden"><h2>दस्तावेज़ सत्यापन / Document Verification</h2><div id="verifyResult">जाँच हो रही है...</div></section>
+
+<section id="publicLibrarySection" class="hidden" style="max-width:760px;margin:14px auto;padding:0 12px">
+  <div class="card">
+    <h2>📚 सार्वजनिक पुस्तक सूची / Public Library Catalogue</h2>
+    <p class="muted">यह सूची सभी के लिए खुली है। पुस्तक लेने का आवेदन केवल स्वीकृत सोसाइटी सदस्य लॉगिन करके कर सकते हैं।</p>
+    <input id="publicLibSearch" placeholder="पुस्तक का नाम, लेखक या बुक कोड खोजें">
+    <p id="publicLibCount" class="muted">पुस्तक सूची लोड हो रही है...</p>
+    <div id="publicLibList" class="muted"></div>
+    <button type="button" id="publicLibLoginBtn" class="secondary">सदस्य लॉगिन / Member Login</button>
+  </div>
+</section>
 <section id="authSection">
 <div class="card"><h2>सदस्य लॉगिन / Member Login</h2><label>ईमेल / Email</label><input id="loginEmail" type="email"><label>पासवर्ड / Password</label><input id="loginPassword" type="password"><button id="loginBtn">लॉगिन करें / Login</button><button id="forgotPasswordBtn" type="button" class="secondary">पासवर्ड भूल गए? / Forgot Password</button><p id="loginMsg" class="error"></p><p id="forgotPasswordMsg" class="success"></p></div>
 <div class="card"><h2>नया सदस्य पंजीकरण / Registration</h2><p class="muted">सोसायटी के वास्तविक सदस्य ही आवेदन करें। अध्यक्ष/सचिव की स्वीकृति के बाद सदस्य क्षेत्र खुलेगा।</p><label>पूरा नाम</label><input id="regName"><label>मकान/फ्लैट नंबर</label><input id="regHouse" required><label>मोबाइल नंबर *</label><input id="regMobile" type="tel" inputmode="numeric" maxlength="10" required placeholder="10 अंकों का मोबाइल नंबर"><label>ईमेल</label><input id="regEmail" type="email"><label>पासवर्ड (कम-से-कम 8 अक्षर)</label><input id="regPassword" type="password"><button id="registerBtn">रजिस्ट्रेशन भेजें</button><p id="regMsg" class="error"></p></div>
@@ -427,9 +438,46 @@ window.addEventListener("unhandledrejection",function(e){
 <script>
 // Property Register module: office-bearer-only UI; Supabase RLS remains the security boundary.
 const $=id=>document.getElementById(id),cfg=window.VVNRWS_CONFIG||{},ok=cfg.url&&cfg.publishableKey&&!cfg.publishableKey.includes("PASTE_"),sb=ok?supabase.createClient(cfg.url,cfg.publishableKey):null;let profile=null,currentAuthEmail="";
+
 if(!ok)$("configWarning").classList.remove("hidden");
+if(publicLibraryMode()){
+  $("publicLibrarySection")?.classList.remove("hidden");
+  $("authSection")?.classList.add("hidden");
+  $("publicLibLoginBtn")?.addEventListener("click",()=>{
+    $("publicLibrarySection")?.classList.add("hidden");
+    $("authSection")?.classList.remove("hidden");
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+  $("publicLibSearch")?.addEventListener("input",renderPublicLibraryCatalogue);
+  loadPublicLibraryCatalogue();
+}
+
 function show(id){["authSection","pendingSection","appSection","passwordRecoverySection"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden")}
 function say(id,t,cls="error"){$(id).textContent=t;$(id).className=cls}
+
+function publicLibraryMode(){
+  return new URLSearchParams(window.location.search).get("open")==="library";
+}
+async function loadPublicLibraryCatalogue(){
+  const list=$("publicLibList"),count=$("publicLibCount");
+  if(!list||!count)return;
+  if(!sb){count.textContent="पुस्तक सूची अभी उपलब्ध नहीं है।";list.textContent="Supabase सेटअप की जाँच करें।";return;}
+  count.textContent="पुस्तक सूची लोड हो रही है...";
+  const {data,error}=await sb.from("library_books")
+    .select("book_code,title,author,category,total_copies,available_copies")
+    .eq("is_active",true).order("book_code");
+  if(error){count.textContent="पुस्तक सूची नहीं खुली।";list.textContent=error.message;return;}
+  window.publicLibraryBooks=data||[];
+  renderPublicLibraryCatalogue();
+}
+function renderPublicLibraryCatalogue(){
+  const all=window.publicLibraryBooks||[];
+  const q=($("publicLibSearch")?.value||"").trim().toLowerCase();
+  const rows=q?all.filter(b=>[b.book_code,b.title,b.author,b.category].some(v=>String(v||"").toLowerCase().includes(q))):all;
+  $("publicLibCount").textContent=`कुल ${all.length} पुस्तक शीर्षक | खोज परिणाम: ${rows.length}`;
+  $("publicLibList").innerHTML=rows.length?rows.map(b=>`<div class="item"><b>${esc(b.book_code||"—")} — ${esc(b.title||"—")}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>कुल प्रतियाँ: ${Number(b.total_copies)||0} | उपलब्ध: ${Number(b.available_copies)||0}</div>`).join(""):'<p class="muted">इस खोज से कोई पुस्तक नहीं मिली।</p>';
+}
+
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function profileLoad(user){
   currentAuthEmail=String(user?.email||"").trim().toLowerCase();
@@ -459,7 +507,14 @@ async function profileLoad(user){
   await ledgerLoad();
   await dashboardStatsLoad();
   await galleryLoad();
-  showAppTab("home");
+  const requestedOpen = new URLSearchParams(window.location.search).get("open");
+  if (requestedOpen === "library") {
+    showAppTab("library");
+    setLibraryPanel("search");
+    setTimeout(() => $("libSearch")?.focus(), 300);
+  } else {
+    showAppTab("home");
+  }
 }
 function noticeRoleLabel(role){return ({president:"अध्यक्ष / President",secretary:"सचिव / Secretary",treasurer:"कोषाध्यक्ष / Treasurer"})[role]||"पदाधिकारी / Office Bearer"}
 function noticeFormReset(){$("noticeEditId").value="";$("noticeTitle").value="";$("noticeBody").value="";$("noticeFormHeading").textContent="नया नोटिस जारी करें";$("noticeBtn").textContent="नोटिस प्रकाशित करें";$("noticeCancelBtn").classList.add("hidden");$("noticeMsg").textContent=""}
