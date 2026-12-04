@@ -635,8 +635,9 @@ async function libraryBooksLoad(){
   renderLibrarySummary(window.libraryBookRows);
   renderLibraryFullBookList(window.libraryBookRows);
   const q=($("libSearch")?.value||"").trim().toLowerCase();
+  if(!q){box.innerHTML='<p class="muted">किताब देखने के लिए ऊपर पुस्तक का नाम, लेखक या बुक कोड (जैसे BK-008) लिखकर खोजें। पूरी सूची पुस्तकालय रिपोर्ट में उपलब्ध है।</p>';return;}
   const rows=(data||[]).filter(b=>[b.book_code,b.title,b.author,b.category].some(v=>String(v||"").toLowerCase().includes(q)));
-  box.innerHTML=rows.length?rows.map(b=>`<div class="item"><b>${esc(b.book_code)} — ${esc(b.title)}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>उपलब्ध प्रतियाँ: ${Number(b.available_copies)||0} / ${Number(b.total_copies)||0}<br><button type="button" data-lib-request="${esc(b.id)}" ${Number(b.available_copies)<1?"disabled":""}>पुस्तक लेने का आवेदन करें</button>${isLibraryAdmin()?` <button type="button" class="secondary" data-lib-deactivate="${esc(b.id)}">हटाएँ</button>`:""}</div>`).join(""):"कोई पुस्तक उपलब्ध नहीं है।";
+  box.innerHTML=rows.length?rows.map(b=>`<div class="item"><b>${esc(b.book_code)} — ${esc(b.title)}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>उपलब्ध प्रतियाँ: ${Number(b.available_copies)||0} / ${Number(b.total_copies)||0}<br><button type="button" data-lib-request="${esc(b.id)}" ${Number(b.available_copies)<1?"disabled":""}>पुस्तक लेने का आवेदन करें</button>${isLibraryAdmin()?` <button type="button" class="secondary" data-lib-deactivate="${esc(b.id)}">हटाएँ</button>`:""}</div>`).join(""):"आपकी खोज से कोई पुस्तक नहीं मिली। नाम या बुक कोड जाँचकर फिर प्रयास करें।";
   box.querySelectorAll("[data-lib-request]").forEach(btn=>btn.onclick=()=>libraryRequest(btn.dataset.libRequest));
   box.querySelectorAll("[data-lib-deactivate]").forEach(btn=>btn.onclick=()=>libraryDeactivate(btn.dataset.libDeactivate));
 }
