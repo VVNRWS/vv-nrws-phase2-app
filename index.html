@@ -130,6 +130,15 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
 .lib-report-table th{background:#edf5ef;color:#174c35}
 @media(max-width:380px){.lib-report-card .row{flex-direction:column}}
 
+
+.lib-quote-card{margin:12px 0 18px;padding:18px 16px;border:1px solid #dce9df;border-radius:18px;background:linear-gradient(135deg,#f0f8ef,#e7f3e9);text-align:center}
+.lib-quote-kicker{font-size:11px;font-weight:800;letter-spacing:.5px;color:#63816d;text-transform:uppercase}
+.lib-quote-text{font-size:17px;font-weight:650;line-height:1.75;color:#174c35;margin:10px 0}
+.lib-quote-by{font-size:13px;color:#64796a;font-weight:700;min-height:20px}
+.lib-quote-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px;color:#52715e;font-size:12px}
+.lib-quote-controls button{width:38px;height:36px;margin:0;padding:0;font-size:24px;line-height:1;border-radius:20px}
+.lib-quote-manage{background:#f7faf7;margin-top:14px}
+
 </style></head><body>
 <header><h1>VV-NRWS PHASE-2 NALANDA</h1><p>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसाइटी फेज-2 नालंदा</p></header><main>
 <div id="configWarning" class="card hidden"><b>सेटअप अधूरा है</b><p class="muted">config.js में Supabase Publishable Key भरें। Secret key कभी न डालें।</p></div>
@@ -305,14 +314,7 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
 <div id="libraryTab" class="card hidden">
   <h2>लघु पुस्तकालय / Community Library</h2>
   <p class="muted">नीचे दिए गए टैब को दबाकर संबंधित जानकारी खोलें।</p>
-  <div class="lib-section-tabs" role="tablist" aria-label="पुस्तकालय के विभाग">
-    <button type="button" class="lib-section-tab active" data-lib-panel="dashboard" role="tab" aria-selected="true">डैशबोर्ड</button>
-    <button type="button" class="lib-section-tab" data-lib-panel="search" role="tab" aria-selected="false">पुस्तक खोजें</button>
-    <button type="button" class="lib-section-tab" data-lib-panel="myrequests" role="tab" aria-selected="false">मेरे आवेदन</button>
-    <button type="button" class="lib-section-tab" data-lib-panel="report" role="tab" aria-selected="false">रिपोर्ट / PDF</button>
-    <button type="button" id="libAdminTabButton" class="lib-section-tab hidden" data-lib-panel="admin" role="tab" aria-selected="false">प्रबंधन</button>
-  </div>
-  <section id="libPanelDashboard" class="lib-section-panel" role="tabpanel">
+  <section id="libDashboardTop">
     <h3>पुस्तकालय की स्थिति</h3>
     <div class="lib-dashboard" aria-label="पुस्तकालय की स्थिति">
       <div class="lib-stat"><small>कुल पुस्तकें (शीर्षक)</small><b id="libStatTitles">—</b></div>
@@ -321,6 +323,18 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
       <div class="lib-stat"><small>उपलब्ध प्रतियाँ</small><b id="libStatAvailable">—</b></div>
     </div>
   </section>
+  <section class="lib-quote-card" aria-label="पुस्तक और लेखक के उद्धरण">
+    <div class="lib-quote-kicker">आज का पुस्तक विचार</div>
+    <div id="libQuoteText" class="lib-quote-text">पुस्तकालय के प्रेरक उद्धरण यहाँ दिखाई देंगे।</div>
+    <div id="libQuoteBy" class="lib-quote-by"></div>
+    <div class="lib-quote-controls"><button type="button" class="secondary" id="libQuotePrev" aria-label="पिछला उद्धरण">‹</button><span id="libQuoteCount">0 / 0</span><button type="button" class="secondary" id="libQuoteNext" aria-label="अगला उद्धरण">›</button></div>
+  </section>
+  <div class="lib-section-tabs" role="tablist" aria-label="पुस्तकालय के विभाग">
+    <button type="button" class="lib-section-tab active" data-lib-panel="search" role="tab" aria-selected="true">पुस्तक खोजें</button>
+    <button type="button" class="lib-section-tab" data-lib-panel="myrequests" role="tab" aria-selected="false">मेरे आवेदन</button>
+    <button type="button" class="lib-section-tab" data-lib-panel="report" role="tab" aria-selected="false">रिपोर्ट / PDF</button>
+    <button type="button" id="libAdminTabButton" class="lib-section-tab hidden" data-lib-panel="admin" role="tab" aria-selected="false">प्रबंधन</button>
+  </div>
   <section id="libPanelSearch" class="lib-section-panel hidden" role="tabpanel">
     <h3>उपलब्ध पुस्तकें / Books</h3>
     <input id="libSearch" placeholder="पुस्तक, लेखक या बुक कोड से खोजें">
@@ -344,6 +358,15 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
   <section id="libPanelAdmin" class="lib-section-panel hidden" role="tabpanel">
     <div id="libraryAdminBox" class="card hidden">
       <h3>पुस्तकालय प्रबंधन / Library Admin</h3>
+      <div class="card lib-quote-manage">
+        <h3>उद्धरण स्लाइड प्रबंधन</h3>
+        <label>उद्धरण / Quote *</label><textarea id="libQuoteInput" maxlength="700" placeholder="किसी पुस्तक या लेखक का प्रेरक उद्धरण लिखें"></textarea>
+        <label>लेखक / उद्धरण देने वाले का नाम *</label><input id="libQuoteAuthor" maxlength="160" placeholder="जैसे: मुंशी प्रेमचंद">
+        <label>पुस्तक का नाम (वैकल्पिक)</label><input id="libQuoteSource" maxlength="200" placeholder="जैसे: मानसरोवर">
+        <button type="button" id="libQuoteAddBtn">उद्धरण जोड़ें</button>
+        <p id="libQuoteAdminMsg" class="muted" aria-live="polite"></p>
+        <div id="libQuoteAdminList"></div>
+      </div>
       <p class="muted">पुस्तकालय अध्यक्ष: श्री संजीत कुमार</p>
       <label>पुस्तक का नाम *</label><input id="libBookTitle" maxlength="200" placeholder="पुस्तक का नाम">
       <label>लेखक</label><input id="libBookAuthor" maxlength="160" placeholder="लेखक का नाम">
@@ -641,9 +664,10 @@ async function libraryLoad(){
   if(!sb||profile?.status!=="approved")return;
   $("libraryAdminBox").classList.toggle("hidden",!isLibraryAdmin());
   $("libAdminTabButton")?.classList.toggle("hidden",!isLibraryAdmin());
-  setLibraryPanel("dashboard");
+  setLibraryPanel("search");
   await libraryBooksLoad();
   await libraryMyRequestsLoad();
+  await libraryQuotesLoad();
   if(isLibraryAdmin())await libraryAdminRequestsLoad();
 }
 async function libraryBooksLoad(){
@@ -655,8 +679,9 @@ async function libraryBooksLoad(){
   renderLibrarySummary(window.libraryBookRows);
   renderLibraryFullBookList(window.libraryBookRows);
   const q=($("libSearch")?.value||"").trim().toLowerCase();
+  if(!q){box.textContent="किताब देखने के लिए पुस्तक का नाम, लेखक या बुक कोड लिखकर खोजें।";return;}
   const rows=(data||[]).filter(b=>[b.book_code,b.title,b.author,b.category].some(v=>String(v||"").toLowerCase().includes(q)));
-  box.innerHTML=rows.length?rows.map(b=>`<div class="item"><b>${esc(b.book_code)} — ${esc(b.title)}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>उपलब्ध प्रतियाँ: ${Number(b.available_copies)||0} / ${Number(b.total_copies)||0}<br><button type="button" data-lib-request="${esc(b.id)}" ${Number(b.available_copies)<1?"disabled":""}>पुस्तक लेने का आवेदन करें</button>${isLibraryAdmin()?` <button type="button" class="secondary" data-lib-deactivate="${esc(b.id)}">हटाएँ</button>`:""}</div>`).join(""):"कोई पुस्तक उपलब्ध नहीं है।";
+  box.innerHTML=rows.length?rows.map(b=>`<div class="item"><b>${esc(b.book_code)} — ${esc(b.title)}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>उपलब्ध प्रतियाँ: ${Number(b.available_copies)||0} / ${Number(b.total_copies)||0}<br><button type="button" data-lib-request="${esc(b.id)}" ${Number(b.available_copies)<1?"disabled":""}>पुस्तक लेने का आवेदन करें</button>${isLibraryAdmin()?` <button type="button" class="secondary" data-lib-deactivate="${esc(b.id)}">हटाएँ</button>`:""}</div>`).join(""):"आपकी खोज से कोई पुस्तक नहीं मिली।";
   box.querySelectorAll("[data-lib-request]").forEach(btn=>btn.onclick=()=>libraryRequest(btn.dataset.libRequest));
   box.querySelectorAll("[data-lib-deactivate]").forEach(btn=>btn.onclick=()=>libraryDeactivate(btn.dataset.libDeactivate));
 }
@@ -774,9 +799,46 @@ $("libAddBookBtn")?.addEventListener("click",libraryAddBook);
 $("libRefreshBtn")?.addEventListener("click",libraryBooksLoad);
 $("libRefreshRequestsBtn")?.addEventListener("click",libraryAdminRequestsLoad);
 $("libSearch")?.addEventListener("input",libraryBooksLoad);
+let libraryQuotes=[];
+let libraryQuoteIndex=0;
+async function libraryQuotesLoad(){
+  const {data,error}=await sb.from("library_quotes").select("id,quote_text,author_name,source_title,created_at").eq("is_active",true).order("created_at",{ascending:false});
+  const box=$("libQuoteText");
+  if(error){if(box)box.textContent="उद्धरण लोड नहीं हो सके।";return;}
+  libraryQuotes=data||[];libraryQuoteIndex=0;renderLibraryQuote();
+  if(isLibraryAdmin())renderLibraryQuoteAdmin();
+}
+function renderLibraryQuote(){
+  const q=libraryQuotes[libraryQuoteIndex];
+  $("libQuoteText").textContent=q?`“${q.quote_text}”`:"पुस्तकालय के प्रेरक उद्धरण यहाँ दिखाई देंगे।";
+  $("libQuoteBy").textContent=q?`— ${q.author_name}${q.source_title?" · "+q.source_title:""}`:"";
+  $("libQuoteCount").textContent=libraryQuotes.length?`${libraryQuoteIndex+1} / ${libraryQuotes.length}`:"0 / 0";
+}
+function renderLibraryQuoteAdmin(){
+  const box=$("libQuoteAdminList");if(!box)return;
+  box.innerHTML=libraryQuotes.length?libraryQuotes.map(q=>`<div class="item"><b>${esc(q.author_name)}</b>${q.source_title?` · ${esc(q.source_title)}`:""}<p>${esc(q.quote_text)}</p><button type="button" class="secondary" data-lib-quote-delete="${esc(q.id)}">हटाएँ</button></div>`).join(""):"अभी कोई उद्धरण नहीं जोड़ा गया है।";
+  box.querySelectorAll("[data-lib-quote-delete]").forEach(b=>b.onclick=()=>libraryQuoteDelete(b.dataset.libQuoteDelete));
+}
+async function libraryQuoteAdd(){
+  if(!isLibraryAdmin())return;
+  const quote_text=$("libQuoteInput").value.trim(),author_name=$("libQuoteAuthor").value.trim(),source_title=$("libQuoteSource").value.trim();
+  if(!quote_text||!author_name){$("libQuoteAdminMsg").textContent="उद्धरण और लेखक का नाम भरना जरूरी है।";return;}
+  const {error}=await sb.from("library_quotes").insert({quote_text,author_name,source_title:source_title||null});
+  if(error){$("libQuoteAdminMsg").textContent="उद्धरण सेव नहीं हुआ: "+error.message;return;}
+  $("libQuoteInput").value="";$("libQuoteAuthor").value="";$("libQuoteSource").value="";$("libQuoteAdminMsg").textContent="उद्धरण जोड़ दिया गया है।";await libraryQuotesLoad();
+}
+async function libraryQuoteDelete(id){
+  if(!isLibraryAdmin()||!confirm("क्या यह उद्धरण हटाना चाहते हैं?"))return;
+  const {error}=await sb.from("library_quotes").update({is_active:false}).eq("id",id);
+  if(error){alert("उद्धरण नहीं हटाया गया: "+error.message);return;}await libraryQuotesLoad();
+}
+$("libQuotePrev")?.addEventListener("click",()=>{if(libraryQuotes.length){libraryQuoteIndex=(libraryQuoteIndex-1+libraryQuotes.length)%libraryQuotes.length;renderLibraryQuote();}});
+$("libQuoteNext")?.addEventListener("click",()=>{if(libraryQuotes.length){libraryQuoteIndex=(libraryQuoteIndex+1)%libraryQuotes.length;renderLibraryQuote();}});
+$("libQuoteAddBtn")?.addEventListener("click",libraryQuoteAdd);
+
 function setLibraryPanel(name){
-  const names=["dashboard","search","myrequests","report","admin"];
-  if(name==="admin"&&!isLibraryAdmin())name="dashboard";
+  const names=["search","myrequests","report","admin"];
+  if(name==="admin"&&!isLibraryAdmin())name="search";
   names.forEach(key=>{
     const panel=$("libPanel"+key.charAt(0).toUpperCase()+key.slice(1));
     const tab=document.querySelector('[data-lib-panel="'+key+'"]');
