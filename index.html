@@ -835,16 +835,58 @@ async function libraryLoadCirculationHistory(){
   if(!box)return;
   msg.textContent="जारी-वापसी रिकॉर्ड लोड हो रहे हैं...";
   box.classList.remove("hidden");
-  const {data,error}=await sb.from("library_requests")
-    .select("id,status,requested_at,issued_at,due_date,returned_at,profiles(full_name,house_no,mobile_number),library_books(book_code,title)")
-    .not("issued_at","is",null)
-    .order("issued_at",{ascending:false});
-  if(error){msg.textContent="रिपोर्ट नहीं खुली: "+error.message;box.textContent="";return;}
-  window.libraryCirculationRows=data||[];
-  const rows=libraryCirculationRows();
-  if(!rows.length){box.innerHTML='<p class="muted">अभी तक कोई पुस्तक जारी नहीं की गई है।</p>';msg.textContent="";return;}
-  box.innerHTML=`<div style="overflow-x:auto"><table class="lib-report-table"><thead><tr><th>बुक कोड / पुस्तक</th><th>सदस्य / मकान</th><th>मोबाइल</th><th>जारी तिथि</th><th>वापसी की अंतिम तिथि</th><th>वास्तविक वापसी</th><th>रखी अवधि (दिन)</th><th>स्थिति</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.library_books?.book_code||"—")} — ${esc(r.library_books?.title||"—")}</td><td>${esc(r.profiles?.full_name||"—")} / ${esc(r.profiles?.house_no||"—")}</td><td>${esc(r.profiles?.mobile_number||"—")}</td><td>${libDateLabel(r.issued_at)}</td><td>${r.due_date?libDateLabel(r.due_date):"—"}</td><td>${libDateLabel(r.returned_at)}</td><td>${libDaysHeld(r.issued_at,r.returned_at)}</td><td>${esc(libStatus(r.status))}</td></tr>`).join("")}</tbody></table></div>`;
-  msg.textContent=`कुल ${rows.length} जारी करने के रिकॉर्ड मिले। जारी पुस्तक अभी सदस्य के पास है तो अवधि आज तक गिनी गई है।`;
+
+  try{
+    // Fetch issue/return rows first. Fetch member and book details separately
+    // so the report does not depend on PostgREST embedded-relation detection.
+    const {data:requests,error:requestError}=await sb.from("library_requests")
+      .select("id,status,requested_at,issued_at,due_date,returned_at,member_id,book_id")
+      .not("issued_at","is",null)
+      .order("issued_at",{ascending:false});
+
+    if(requestError)throw requestError;
+
+    const rows0=requests||[];
+    if(!rows0.length){
+      window.libraryCirculationRows=[];
+      box.innerHTML='<p class="muted">अभी तक कोई पुस्तक जारी नहीं की गई है।</p>';
+      msg.textContent="कुल 0 जारी करने के रिकॉर्ड मिले।";
+      return;
+    }
+
+    const memberIds=[...new Set(rows0.map(r=>r.member_id).filter(Boolean))];
+    const bookIds=[...new Set(rows0.map(r=>r.book_id).filter(Boolean))];
+
+    const [profileResult,bookResult]=await Promise.all([
+      memberIds.length
+        ? sb.from("profiles").select("id,full_name,house_no,mobile_number").in("id",memberIds)
+        : Promise.resolve({data:[],error:null}),
+      bookIds.length
+        ? sb.from("library_books").select("id,book_code,title").in("id",bookIds)
+        : Promise.resolve({data:[],error:null})
+    ]);
+
+    if(profileResult.error)throw new Error("सदस्य का विवरण नहीं मिला: "+profileResult.error.message);
+    if(bookResult.error)throw new Error("पुस्तक का विवरण नहीं मिला: "+bookResult.error.message);
+
+    const profileMap=new Map((profileResult.data||[]).map(p=>[p.id,p]));
+    const bookMap=new Map((bookResult.data||[]).map(b=>[b.id,b]));
+    window.libraryCirculationRows=rows0.map(r=>({
+      ...r,
+      profiles:profileMap.get(r.member_id)||null,
+      library_books:bookMap.get(r.book_id)||null
+    }));
+
+    const rows=libraryCirculationRows();
+    box.innerHTML=`<div style="overflow-x:auto"><table class="lib-report-table"><thead><tr><th>बुक कोड / पुस्तक</th><th>सदस्य / मकान</th><th>मोबाइल</th><th>जारी तिथि</th><th>वापसी की अंतिम तिथि</th><th>वास्तविक वापसी</th><th>रखी अवधि (दिन)</th><th>स्थिति</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.library_books?.book_code||"—")} — ${esc(r.library_books?.title||"—")}</td><td>${esc(r.profiles?.full_name||"नाम उपलब्ध नहीं")} / ${esc(r.profiles?.house_no||"—")}</td><td>${esc(r.profiles?.mobile_number||"—")}</td><td>${libDateLabel(r.issued_at)}</td><td>${r.due_date?libDateLabel(r.due_date):"—"}</td><td>${libDateLabel(r.returned_at)}</td><td>${libDaysHeld(r.issued_at,r.returned_at)}</td><td>${esc(libStatus(r.status))}</td></tr>`).join("")}</tbody></table></div>`;
+    const missingNames=rows.filter(r=>!r.profiles?.full_name).length;
+    msg.textContent=`कुल ${rows.length} जारी करने के रिकॉर्ड मिले।${missingNames?` ${missingNames} रिकॉर्ड में सदस्य का नाम उपलब्ध नहीं है; सदस्य प्रोफाइल की अनुमति/ID जाँचें।`:""} जारी पुस्तक अभी सदस्य के पास है तो अवधि आज तक गिनी गई है।`;
+  }catch(error){
+    console.error("Library circulation report error:",error);
+    msg.textContent="रिपोर्ट नहीं खुली: "+(error?.message||String(error));
+    box.innerHTML="";
+    window.libraryCirculationRows=null;
+  }
 }
 function libraryCirculationExportRows(){
   return libraryCirculationRows().map((r,i)=>[
