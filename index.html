@@ -837,16 +837,12 @@ async function libraryLoadCirculationHistory(){
   box.classList.remove("hidden");
 
   try{
-    // Fetch issue/return rows first. Fetch member and book details separately
-    // so the report does not depend on PostgREST embedded-relation detection.
-    const {data:requests,error:requestError}=await sb.from("library_requests")
-      .select("id,status,requested_at,issued_at,due_date,returned_at,member_id,book_id")
-      .not("issued_at","is",null)
-      .order("issued_at",{ascending:false});
+    // Use a narrowly scoped SECURITY DEFINER RPC. It returns member details
+    // only for issued library records and only to the approved library admin.
+    const {data:reportRows,error:reportError}=await sb.rpc("library_circulation_report");
+    if(reportError)throw new Error("रिपोर्ट डेटा नहीं मिला: "+reportError.message);
 
-    if(requestError)throw requestError;
-
-    const rows0=requests||[];
+    const rows0=reportRows||[];
     if(!rows0.length){
       window.libraryCirculationData=[];
       box.innerHTML='<p class="muted">अभी तक कोई पुस्तक जारी नहीं की गई है।</p>';
@@ -854,27 +850,11 @@ async function libraryLoadCirculationHistory(){
       return;
     }
 
-    const memberIds=[...new Set(rows0.map(r=>r.member_id).filter(Boolean))];
-    const bookIds=[...new Set(rows0.map(r=>r.book_id).filter(Boolean))];
-
-    const [profileResult,bookResult]=await Promise.all([
-      memberIds.length
-        ? sb.from("profiles").select("id,full_name,house_no,mobile_number").in("id",memberIds)
-        : Promise.resolve({data:[],error:null}),
-      bookIds.length
-        ? sb.from("library_books").select("id,book_code,title").in("id",bookIds)
-        : Promise.resolve({data:[],error:null})
-    ]);
-
-    if(profileResult.error)throw new Error("सदस्य का विवरण नहीं मिला: "+profileResult.error.message);
-    if(bookResult.error)throw new Error("पुस्तक का विवरण नहीं मिला: "+bookResult.error.message);
-
-    const profileMap=new Map((profileResult.data||[]).map(p=>[p.id,p]));
-    const bookMap=new Map((bookResult.data||[]).map(b=>[b.id,b]));
     window.libraryCirculationData=rows0.map(r=>({
-      ...r,
-      profiles:profileMap.get(r.member_id)||null,
-      library_books:bookMap.get(r.book_id)||null
+      id:r.id,status:r.status,requested_at:r.requested_at,issued_at:r.issued_at,
+      due_date:r.due_date,returned_at:r.returned_at,member_id:r.member_id,book_id:r.book_id,
+      profiles:{full_name:r.member_name,house_no:r.member_house_no,mobile_number:r.member_mobile_number},
+      library_books:{book_code:r.book_code,title:r.book_title}
     }));
 
     const rows=libraryCirculationRows();
