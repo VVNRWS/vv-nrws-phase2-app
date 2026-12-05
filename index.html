@@ -449,9 +449,9 @@ async function editLedgerEntry(x){
     if(!priorAllocations.length)priorAllocations=[{accounting_month:(x.entry_date||date).slice(0,7)+"-01",amount:Number(x.amount)}];
     for(let i=0;i<priorAllocations.length;i++){
       const a=priorAllocations[i],oldMonth=String(a.accounting_month||date).slice(0,7);
-      const month=ask("लेखा माह / Accounting month (YYYY-MM) — किस महीने की मेंटेनेंस/प्राप्ति है?\\nप्रविष्टि "+(i+1)+" में वर्तमान माह: "+oldMonth,oldMonth);
+      const month=ask("लेखा माह / Accounting month (YYYY-MM) — किस महीने की मेंटेनेंस/प्राप्ति है?\nप्रविष्टि "+(i+1)+" में वर्तमान माह: "+oldMonth,oldMonth);
       if(month===null)return;
-      if(!/^\\d{4}-(0[1-9]|1[0-2])$/.test(month))return alert("लेखा माह YYYY-MM प्रारूप में भरें, जैसे 2026-06।");
+      if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))return alert("लेखा माह YYYY-MM प्रारूप में भरें, जैसे 2026-06।");
       correctedMonths.push(month+"-01");
     }
     if(new Set(correctedMonths).size!==correctedMonths.length)return alert("एक ही रसीद में एक महीना दो बार नहीं हो सकता।");
