@@ -118,42 +118,10 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
  .office-bearers-card .office-bearer-role{font-size:10px}
 }
 
- .lib-dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
-.lib-stat{background:#eff8ef;border:1px solid #d8e9dc;border-radius:14px;padding:13px 10px;text-align:center;min-width:0}
-.lib-stat small{display:block;color:#587363;font-size:12px;font-weight:650;line-height:1.4}
-.lib-stat b{display:block;color:#075b38;font-size:27px;margin-top:5px}
-.lib-report-card{margin:12px 0;padding:14px}
-.lib-report-card .row{gap:8px}
-.lib-report-card button{font-size:13px;padding:11px 7px}
-.lib-report-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
-.lib-report-table th,.lib-report-table td{border:1px solid #d9e3dc;padding:8px 6px;text-align:left;vertical-align:top}
-.lib-report-table th{background:#edf5ef;color:#174c35}
-@media(max-width:380px){.lib-report-card .row{flex-direction:column}}
-
-
-.public-book-cover{width:76px;height:108px;object-fit:cover;border-radius:8px;border:1px solid #d9e4dc;background:#f2f5f2;flex:0 0 76px}.public-book-row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #e5e9e6}.public-book-row .book-info{min-width:0;flex:1}.lib-quote-card{margin:12px 0 18px;padding:18px 16px;border:1px solid #dce9df;border-radius:18px;background:linear-gradient(135deg,#f0f8ef,#e7f3e9);text-align:center}
-.lib-quote-kicker{font-size:11px;font-weight:800;letter-spacing:.5px;color:#63816d;text-transform:uppercase}
-.lib-quote-text{font-size:17px;font-weight:650;line-height:1.75;color:#174c35;margin:10px 0}
-.lib-quote-by{font-size:13px;color:#64796a;font-weight:700;min-height:20px}
-.lib-quote-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px;color:#52715e;font-size:12px}
-.lib-quote-controls button{width:38px;height:36px;margin:0;padding:0;font-size:24px;line-height:1;border-radius:20px}
-.lib-quote-manage{background:#f7faf7;margin-top:14px}
-
 </style></head><body>
 <header><h1>VV-NRWS PHASE-2 NALANDA</h1><p>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसाइटी फेज-2 नालंदा</p></header><main>
 <div id="configWarning" class="card hidden"><b>सेटअप अधूरा है</b><p class="muted">config.js में Supabase Publishable Key भरें। Secret key कभी न डालें।</p></div>
 <section id="verifySection" class="card hidden"><h2>दस्तावेज़ सत्यापन / Document Verification</h2><div id="verifyResult">जाँच हो रही है...</div></section>
-
-<section id="publicLibrarySection" class="hidden" style="max-width:760px;margin:14px auto;padding:0 12px">
-  <div class="card">
-    <h2>📚 सार्वजनिक पुस्तक सूची / Public Library Catalogue</h2>
-    <p class="muted">यह सूची सभी के लिए खुली है। पुस्तक लेने का आवेदन केवल स्वीकृत सोसाइटी सदस्य लॉगिन करके कर सकते हैं।</p>
-    <input id="publicLibSearch" placeholder="पुस्तक का नाम, लेखक या बुक कोड खोजें">
-    <p id="publicLibCount" class="muted">पुस्तक सूची लोड हो रही है...</p>
-    <div id="publicLibList" class="muted"></div>
-    <button type="button" id="publicLibLoginBtn" class="secondary">सदस्य लॉगिन / Member Login</button>
-  </div>
-</section>
 <section id="authSection">
 <div class="card"><h2>सदस्य लॉगिन / Member Login</h2><label>ईमेल / Email</label><input id="loginEmail" type="email"><label>पासवर्ड / Password</label><input id="loginPassword" type="password"><button id="loginBtn">लॉगिन करें / Login</button><button id="forgotPasswordBtn" type="button" class="secondary">पासवर्ड भूल गए? / Forgot Password</button><p id="loginMsg" class="error"></p><p id="forgotPasswordMsg" class="success"></p></div>
 <div class="card"><h2>नया सदस्य पंजीकरण / Registration</h2><p class="muted">सोसायटी के वास्तविक सदस्य ही आवेदन करें। अध्यक्ष/सचिव की स्वीकृति के बाद सदस्य क्षेत्र खुलेगा।</p><label>पूरा नाम</label><input id="regName"><label>मकान/फ्लैट नंबर</label><input id="regHouse" required><label>मोबाइल नंबर *</label><input id="regMobile" type="tel" inputmode="numeric" maxlength="10" required placeholder="10 अंकों का मोबाइल नंबर"><label>ईमेल</label><input id="regEmail" type="email"><label>पासवर्ड (कम-से-कम 8 अक्षर)</label><input id="regPassword" type="password"><button id="registerBtn">रजिस्ट्रेशन भेजें</button><p id="regMsg" class="error"></p></div>
@@ -324,85 +292,26 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
 
 <div id="libraryTab" class="card hidden">
   <h2>लघु पुस्तकालय / Community Library</h2>
-  <p class="muted">नीचे दिए गए टैब को दबाकर संबंधित जानकारी खोलें।</p>
-  <section id="libDashboardTop">
-    <h3>पुस्तकालय की स्थिति</h3>
-    <div class="lib-dashboard" aria-label="पुस्तकालय की स्थिति">
-      <div class="lib-stat"><small>कुल पुस्तकें (शीर्षक)</small><b id="libStatTitles">—</b></div>
-      <div class="lib-stat"><small>कुल प्रतियाँ</small><b id="libStatCopies">—</b></div>
-      <div class="lib-stat"><small>जारी प्रतियाँ</small><b id="libStatIssued">—</b></div>
-      <div class="lib-stat"><small>उपलब्ध प्रतियाँ</small><b id="libStatAvailable">—</b></div>
-    </div>
-  </section>
-  <section class="lib-quote-card" aria-label="पुस्तक और लेखक के उद्धरण">
-    <div class="lib-quote-kicker">आज का पुस्तक विचार</div>
-    <div id="libQuoteText" class="lib-quote-text">पुस्तकालय के प्रेरक उद्धरण यहाँ दिखाई देंगे।</div>
-    <div id="libQuoteBy" class="lib-quote-by"></div>
-    <div class="lib-quote-controls"><button type="button" class="secondary" id="libQuotePrev" aria-label="पिछला उद्धरण">‹</button><span id="libQuoteCount">0 / 0</span><button type="button" class="secondary" id="libQuoteNext" aria-label="अगला उद्धरण">›</button></div>
-  </section>
-  <div class="lib-section-tabs" role="tablist" aria-label="पुस्तकालय के विभाग">
-    <button type="button" class="lib-section-tab active" data-lib-panel="search" role="tab" aria-selected="true">पुस्तक खोजें</button>
-    <button type="button" class="lib-section-tab" data-lib-panel="myrequests" role="tab" aria-selected="false">मेरे आवेदन</button>
-    <button type="button" class="lib-section-tab" data-lib-panel="report" role="tab" aria-selected="false">रिपोर्ट / PDF</button>
-    <button type="button" id="libAdminTabButton" class="lib-section-tab hidden" data-lib-panel="admin" role="tab" aria-selected="false">प्रबंधन</button>
+  <p class="muted">पुस्तकें खोजें, पुस्तक लेने का आवेदन करें और अपने आवेदन की स्थिति देखें।</p>
+  <div id="libraryAdminBox" class="card hidden">
+    <h3>पुस्तकालय प्रबंधन / Library Admin</h3>
+    <p class="muted">पुस्तकालय अध्यक्ष: श्री संजीत कुमार</p>
+    <label>पुस्तक का नाम *</label><input id="libBookTitle" maxlength="200" placeholder="पुस्तक का नाम">
+    <label>लेखक</label><input id="libBookAuthor" maxlength="160" placeholder="लेखक का नाम">
+    <label>वर्ग / Category</label><input id="libBookCategory" maxlength="100" placeholder="जैसे साहित्य, इतिहास">
+    <label>कुल प्रतियाँ *</label><input id="libBookCopies" type="number" min="1" max="500" value="1">
+    <button type="button" id="libAddBookBtn">पुस्तक जोड़ें</button>
+    <p id="libAdminMsg" class="error" aria-live="polite"></p>
+    <h3>पुस्तक अनुरोध / Member Requests</h3>
+    <button type="button" class="secondary" id="libRefreshRequestsBtn">अनुरोध रिफ्रेश करें</button>
+    <div id="libAdminRequests"></div>
   </div>
-  <section id="libPanelSearch" class="lib-section-panel hidden" role="tabpanel">
-    <h3>उपलब्ध पुस्तकें / Books</h3>
-    <input id="libSearch" placeholder="पुस्तक, लेखक या बुक कोड से खोजें">
-    <button type="button" class="secondary" id="libRefreshBtn">पुस्तक सूची रिफ्रेश करें</button>
-    <div id="libBookList" class="muted">किताब देखने के लिए ऊपर पुस्तक का नाम, लेखक या बुक कोड लिखकर खोजें।</div>
-  </section>
-  <section id="libPanelMyRequests" class="lib-section-panel hidden" role="tabpanel">
-    <h3>मेरे आवेदन / My Requests</h3>
-    <div id="libMyRequests" class="muted">आपके आवेदन यहाँ दिखेंगे।</div>
-  </section>
-  <section id="libPanelReport" class="lib-section-panel hidden" role="tabpanel">
-    <div class="card lib-report-card">
-      <h3>पुस्तक सूची एवं रिपोर्ट / Library Report</h3>
-      <p class="muted">पूरी पुस्तक सूची देखें या डाउनलोड करें। PDF के लिए प्रिंट विंडो में “Save as PDF” चुनें।</p>
-      <div class="row"><button type="button" id="libViewReportBtn" class="secondary">पूरी सूची देखें</button><button type="button" id="libDownloadCsvBtn" class="secondary">Excel / CSV डाउनलोड</button></div>
-      <button type="button" id="libDownloadPdfBtn">PDF रिपोर्ट बनाएँ</button>
-      <p id="libReportMsg" class="muted" aria-live="polite"></p>
-      <div id="libFullBookList" class="hidden"></div>
-      <div id="libCirculationReportBox" class="card" style="margin-top:14px">
-        <h3>पुस्तक जारी-वापसी विवरण / Circulation History</h3>
-        <p class="muted">यह विस्तृत रजिस्टर केवल पुस्तकालय अध्यक्ष देख सकेंगे। इसमें जारी करने की तारीख, वापसी की तारीख और सदस्य के पास रहने के दिनों की संख्या होगी।</p>
-        <div class="row">
-          <button type="button" class="secondary" id="libLoadCirculationBtn">जारी-वापसी रिपोर्ट देखें</button>
-          <button type="button" class="secondary" id="libCirculationCsvBtn">इतिहास CSV डाउनलोड</button>
-        </div>
-        <button type="button" id="libCirculationPdfBtn">जारी-वापसी PDF रिपोर्ट</button>
-        <p id="libCirculationMsg" class="muted" aria-live="polite"></p>
-        <div id="libCirculationList" class="hidden"></div>
-      </div>
-    </div>
-  </section>
-  <section id="libPanelAdmin" class="lib-section-panel hidden" role="tabpanel">
-    <div id="libraryAdminBox" class="card hidden">
-      <h3>पुस्तकालय प्रबंधन / Library Admin</h3>
-      <div class="card lib-quote-manage">
-        <h3>उद्धरण स्लाइड प्रबंधन</h3>
-        <label>उद्धरण / Quote *</label><textarea id="libQuoteInput" maxlength="700" placeholder="किसी पुस्तक या लेखक का प्रेरक उद्धरण लिखें"></textarea>
-        <label>लेखक / उद्धरण देने वाले का नाम *</label><input id="libQuoteAuthor" maxlength="160" placeholder="जैसे: मुंशी प्रेमचंद">
-        <label>पुस्तक का नाम (वैकल्पिक)</label><input id="libQuoteSource" maxlength="200" placeholder="जैसे: मानसरोवर">
-        <button type="button" id="libQuoteAddBtn">उद्धरण जोड़ें</button>
-        <p id="libQuoteAdminMsg" class="muted" aria-live="polite"></p>
-        <div id="libQuoteAdminList"></div>
-      </div>
-      <p class="muted">पुस्तकालय अध्यक्ष: श्री संजीत कुमार</p>
-      <label>पुस्तक का नाम *</label><input id="libBookTitle" maxlength="200" placeholder="पुस्तक का नाम">
-      <label>लेखक</label><input id="libBookAuthor" maxlength="160" placeholder="लेखक का नाम">
-      <label>वर्ग / Category</label><input id="libBookCategory" maxlength="100" placeholder="जैसे साहित्य, इतिहास">
-      <label>कुल प्रतियाँ *</label><input id="libBookCopies" type="number" min="1" max="500" value="1">
-      <label>पुस्तक का कवर फोटो (वैकल्पिक)</label><input id="libBookCoverFile" type="file" accept="image/jpeg,image/png,image/webp">
-      <p class="muted">मोबाइल की Gallery से JPG, PNG या WEBP फोटो चुनें। अधिकतम आकार 5 MB।</p>
-      <button type="button" id="libAddBookBtn">पुस्तक जोड़ें</button>
-      <p id="libAdminMsg" class="error" aria-live="polite"></p>
-      <h3>पुस्तक अनुरोध / Member Requests</h3>
-      <button type="button" class="secondary" id="libRefreshRequestsBtn">अनुरोध रिफ्रेश करें</button>
-      <div id="libAdminRequests"></div>
-    </div>
-  </section>
+  <h3>उपलब्ध पुस्तकें / Books</h3>
+  <input id="libSearch" placeholder="पुस्तक या लेखक से खोजें">
+  <button type="button" class="secondary" id="libRefreshBtn">पुस्तक सूची रिफ्रेश करें</button>
+  <div id="libBookList" class="muted">पुस्तक सूची लोड हो रही है...</div>
+  <h3>मेरे आवेदन / My Requests</h3>
+  <div id="libMyRequests" class="muted">आपके आवेदन यहाँ दिखेंगे।</div>
 </div>
 
 <div id="adminTabPanel" class="card hidden"><h2>लंबित सदस्य पंजीकरण</h2><div id="pendingList"></div><h2 style="margin-top:18px">सदस्य सूची</h2><div id="memberList" class="muted">सदस्य सूची लोड हो रही है...</div><div id="editMemberBox" class="card hidden"><h2>सदस्य विवरण संपादित करें</h2><input id="editMemberId" type="hidden"><label>पूरा नाम</label><input id="editMemberName"><label>मकान/फ्लैट नंबर</label><input id="editMemberHouse"><label>मोबाइल नंबर (वैकल्पिक)</label><input id="editMemberMobile" type="tel" inputmode="numeric" maxlength="10"><label>ईमेल</label><input id="editMemberEmail" type="email"><button id="saveMemberBtn">विवरण सेव करें</button><button id="cancelMemberBtn" class="secondary">रद्द करें</button><p id="editMemberMsg" class="error"></p></div>
@@ -440,46 +349,9 @@ window.addEventListener("unhandledrejection",function(e){
 <script>
 // Property Register module: office-bearer-only UI; Supabase RLS remains the security boundary.
 const $=id=>document.getElementById(id),cfg=window.VVNRWS_CONFIG||{},ok=cfg.url&&cfg.publishableKey&&!cfg.publishableKey.includes("PASTE_"),sb=ok?supabase.createClient(cfg.url,cfg.publishableKey):null;let profile=null,currentAuthEmail="";
-
 if(!ok)$("configWarning").classList.remove("hidden");
-if(publicLibraryMode()){
-  $("publicLibrarySection")?.classList.remove("hidden");
-  $("authSection")?.classList.add("hidden");
-  $("publicLibLoginBtn")?.addEventListener("click",()=>{
-    $("publicLibrarySection")?.classList.add("hidden");
-    $("authSection")?.classList.remove("hidden");
-    window.scrollTo({top:0,behavior:"smooth"});
-  });
-  $("publicLibSearch")?.addEventListener("input",renderPublicLibraryCatalogue);
-  loadPublicLibraryCatalogue();
-}
-
 function show(id){["authSection","pendingSection","appSection","passwordRecoverySection"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden")}
 function say(id,t,cls="error"){$(id).textContent=t;$(id).className=cls}
-
-function publicLibraryMode(){
-  return new URLSearchParams(window.location.search).get("open")==="library";
-}
-async function loadPublicLibraryCatalogue(){
-  const list=$("publicLibList"),count=$("publicLibCount");
-  if(!list||!count)return;
-  if(!sb){count.textContent="पुस्तक सूची अभी उपलब्ध नहीं है।";list.textContent="Supabase सेटअप की जाँच करें।";return;}
-  count.textContent="पुस्तक सूची लोड हो रही है...";
-  const {data,error}=await sb.from("library_books")
-    .select("book_code,title,author,category,total_copies,available_copies,cover_image_url")
-    .eq("is_active",true).order("book_code");
-  if(error){count.textContent="पुस्तक सूची नहीं खुली।";list.textContent=error.message;return;}
-  window.publicLibraryBooks=data||[];
-  renderPublicLibraryCatalogue();
-}
-function renderPublicLibraryCatalogue(){
-  const all=window.publicLibraryBooks||[];
-  const q=($("publicLibSearch")?.value||"").trim().toLowerCase();
-  const rows=q?all.filter(b=>[b.book_code,b.title,b.author,b.category].some(v=>String(v||"").toLowerCase().includes(q))):all;
-  $("publicLibCount").textContent=`कुल ${all.length} पुस्तक शीर्षक | खोज परिणाम: ${rows.length}`;
-  $("publicLibList").innerHTML=rows.length?rows.map(b=>`<div class="public-book-row">${b.cover_image_url?`<img class="public-book-cover" src="${esc(b.cover_image_url)}" alt="${esc(b.title||"पुस्तक कवर")}" loading="lazy" onerror="this.style.display='none'">`:`<div class="public-book-cover" style="display:grid;place-items:center;font-size:30px">📘</div>`}<div class="book-info"><b>${esc(b.book_code||"—")} — ${esc(b.title||"—")}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>कुल प्रतियाँ: ${Number(b.total_copies)||0} | उपलब्ध: ${Number(b.available_copies)||0}</div></div>`).join(""):'<p class="muted">इस खोज से कोई पुस्तक नहीं मिली।</p>';
-}
-
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function profileLoad(user){
   currentAuthEmail=String(user?.email||"").trim().toLowerCase();
@@ -509,14 +381,7 @@ async function profileLoad(user){
   await ledgerLoad();
   await dashboardStatsLoad();
   await galleryLoad();
-  const requestedOpen = new URLSearchParams(window.location.search).get("open");
-  if (requestedOpen === "library") {
-    showAppTab("library");
-    setLibraryPanel("search");
-    setTimeout(() => $("libSearch")?.focus(), 300);
-  } else {
-    showAppTab("home");
-  }
+  showAppTab("home");
 }
 function noticeRoleLabel(role){return ({president:"अध्यक्ष / President",secretary:"सचिव / Secretary",treasurer:"कोषाध्यक्ष / Treasurer"})[role]||"पदाधिकारी / Office Bearer"}
 function noticeFormReset(){$("noticeEditId").value="";$("noticeTitle").value="";$("noticeBody").value="";$("noticeFormHeading").textContent="नया नोटिस जारी करें";$("noticeBtn").textContent="नोटिस प्रकाशित करें";$("noticeCancelBtn").classList.add("hidden");$("noticeMsg").textContent=""}
@@ -616,7 +481,62 @@ function syncSingleAllocationFromReceiptAmount(){let rows=[...document.querySele
 $("ledgerType").addEventListener("change",()=>{$("incomeAllocationsPanel").classList.toggle("hidden",$("ledgerType").value!=="income")});
 addAllocationRow(new Date().toISOString().slice(0,7),"");
 $("ledgerSaveBtn").onclick=async()=>{let entry_type=$("ledgerType").value,member_id=$("ledgerMember").value||null,property_id=$("ledgerProperty").value||null,receipt_category=entry_type==="income"?($("receiptCategory").value||null):null,party_name=$("ledgerParty").value.trim(),house_no=$("ledgerHouse").value.trim(),description=$("ledgerDescription").value.trim(),category=$("ledgerCategory").value.trim(),account_type=$("ledgerAccount").value,amount=Number($("ledgerAmount").value),entry_date=$("ledgerDate").value||new Date().toISOString().slice(0,10),payment_mode=$("ledgerPaymentMode").value;if(!party_name||!description||!Number.isFinite(amount)||amount<=0)return say("ledgerMsg","नाम, विवरण और सही राशि भरें / Enter name, description and valid amount.");if(entry_type==="income"&&(!property_id||!receipt_category))return say("ledgerMsg","आय के लिए मकान/फ्लैट और प्राप्ति का प्रकार चुनना आवश्यक है।");let u=await sb.auth.getUser();if(entry_type==="income"){syncSingleAllocationFromReceiptAmount();let allocations=[...document.querySelectorAll("#allocationRows .allocation-row")].map(row=>({accounting_month:row.querySelector(".allocation-month").value+"-01",amount:Number(row.querySelector(".allocation-amount").value)}));if(allocations.some(a=>!a.accounting_month.match(/^\d{4}-\d{2}-01$/)||!Number.isFinite(a.amount)||a.amount<=0))return say("ledgerMsg","हर महीने के लिए सही महीना और सकारात्मक राशि भरें।");let allocated=allocations.reduce((a,x)=>a+x.amount,0);if(Math.round(allocated*100)!==Math.round(amount*100))return say("ledgerMsg","महीनों की कुल राशि और रसीद की राशि बराबर होनी चाहिए।");let r=await sb.rpc("create_income_receipt_with_allocations",{p_member_id:member_id,p_property_id:property_id,p_receipt_category:receipt_category,p_party_name:party_name,p_house_no:house_no||null,p_description:description,p_category:category||null,p_amount:amount,p_entry_date:entry_date,p_payment_mode:payment_mode,p_account_type:account_type,p_allocations:allocations});if(r.error)return say("ledgerMsg",r.error.message);let row=Array.isArray(r.data)?r.data[0]:r.data;say("ledgerMsg","रसीद और महीनेवार आवंटन सेव हो गए / Receipt and allocations saved.","success");["ledgerParty","ledgerHouse","ledgerDescription","ledgerAmount","ledgerCategory"].forEach(id=>$(id).value="");$("ledgerProperty").value="";$("ledgerMember").value="";$("receiptCategory").value="";$("allocationRows").innerHTML="";addAllocationRow(new Date().toISOString().slice(0,7),"");await ledgerLoad();if(row)printLedger(row)}else{let r=await sb.from("ledger_entries").insert({entry_type,member_id,property_id,receipt_category:null,party_name,house_no:house_no||null,description,category:category||null,amount,entry_date,payment_mode,account_type,created_by:u.data.user.id}).select("*").single();if(r.error)return say("ledgerMsg",r.error.message);say("ledgerMsg","प्रविष्टि सेव हो गई / Entry saved.","success");["ledgerParty","ledgerHouse","ledgerDescription","ledgerAmount","ledgerCategory"].forEach(id=>$(id).value="");$("ledgerProperty").value="";$("ledgerMember").value="";await ledgerLoad();printLedger(r.data)}};
-$("monthlyReportBtn").onclick=async()=>{if(!["president","secretary","treasurer"].includes(profile?.role))return alert("यह रिपोर्ट केवल अधिकृत पदाधिकारियों के लिए है।");let month=$("reportMonth").value;if(!month)return alert("माह चुनें / Select a month");let rr=await sb.rpc("ledger_monthly_report",{p_month:month+"-01"});if(rr.error)return alert(rr.error.message);let d=rr.data||{},rows=d.entries||[],body=rows.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.payment_date||x.date)}</td><td>${esc(x.document_no||"—")}</td><td>${esc(x.entry_type)}</td><td>${esc(x.party_name||"")}</td><td>${esc(x.description||"")}</td><td>${esc(x.account_type||"")}</td><td>${money(x.amount)}</td></tr>`).join("");let w=window.open("","_blank");if(!w)return alert("पॉप-अप अनुमति दें / Allow pop-ups");w.document.write(`<html><head><meta charset="utf-8"><title>Monthly Cashbook</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;padding:0;color:#17221e}h2,h3{text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:7px;font-size:11px}.tot{margin:10px 0;font-weight:bold}thead{display:table-header-group}tr{break-inside:avoid}</style></head><body><h2>VV-NRWS PHASE-2 NALANDA</h2><h3>मासिक आय-व्यय विवरण / Monthly Cashbook: ${esc(month)}</h3><p class="tot">Opening Cash: ${money(d.cash_opening)} | Opening Bank: ${money(d.bank_opening)}</p><p class="tot">Cash Income (Accounting): ${money(d.cash_income)} | Cash Received (Payment Date): ${money(d.cash_received)} | Cash Expense: ${money(d.cash_expense)} | Cash Closing: ${money(d.cash_closing)}</p><p class="tot">Bank Income (Accounting): ${money(d.bank_income)} | Bank Received (Payment Date): ${money(d.bank_received)} | Bank Expense: ${money(d.bank_expense)} | Bank Closing: ${money(d.bank_closing)}</p><p class="tot">Total Income: ${money(d.total_income)} | Total Expense: ${money(d.total_expense)}</p><table><tr><th>लेखा माह/तारीख</th><th>वास्तविक भुगतान तारीख</th><th>No.</th><th>Type</th><th>Party</th><th>Details</th><th>Account</th><th>Amount</th></tr>${body}</table><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>`);w.document.close()};
+$("monthlyReportBtn").onclick=async()=>{
+  if(!["president","secretary","treasurer"].includes(profile?.role))return alert("यह रिपोर्ट केवल अधिकृत पदाधिकारियों के लिए है।");
+  let month=$("reportMonth").value;
+  if(!month)return alert("माह चुनें / Select a month");
+  let rr=await sb.rpc("ledger_monthly_report",{p_month:month+"-01"});
+  if(rr.error)return alert(rr.error.message);
+  let d=rr.data||{},rows=d.entries||[];
+  let body=rows.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.payment_date||x.date)}</td><td>${esc(x.document_no||"—")}</td><td>${esc(x.entry_type)}</td><td>${esc(x.party_name||"")}</td><td>${esc(x.description||"")}</td><td>${esc(x.account_type||"")}</td><td class="amount">${money(x.amount)}</td></tr>`).join("");
+  const totalIncome=Number(d.total_income||0), totalExpense=Number(d.total_expense||0);
+  const netBalance=totalIncome-totalExpense;
+  const emptyRow=rows.length?"":'<tr><td colspan="8" style="text-align:center">इस माह कोई प्रविष्टि नहीं है।</td></tr>';
+  const bottomTotals=`
+    <section class="bottom-summary">
+      <h3>मासिक कुल योग / Monthly Totals</h3>
+      <table class="summary-table">
+        <tr><th>कुल आय / Total Income</th><td>${money(totalIncome)}</td></tr>
+        <tr><th>कुल व्यय / Total Expense</th><td>${money(totalExpense)}</td></tr>
+        <tr class="net"><th>आय - व्यय / Net Surplus</th><td>${money(netBalance)}</td></tr>
+      </table>
+      <p><b>नकद समापन शेष / Cash Closing:</b> ${money(d.cash_closing)} &nbsp; | &nbsp; <b>बैंक समापन शेष / Bank Closing:</b> ${money(d.bank_closing)}</p>
+      <p><b>कुल नकद आय:</b> ${money(d.cash_income)} &nbsp; | &nbsp; <b>कुल नकद व्यय:</b> ${money(d.cash_expense)}</p>
+      <p><b>कुल बैंक आय:</b> ${money(d.bank_income)} &nbsp; | &nbsp; <b>कुल बैंक व्यय:</b> ${money(d.bank_expense)}</p>
+    </section>`;
+  let w=window.open("","_blank");
+  if(!w)return alert("पॉप-अप अनुमति दें / Allow pop-ups");
+  w.document.write(`<html><head><meta charset="utf-8"><title>Monthly Cashbook</title><style>
+    @page{size:A4 landscape;margin:12mm}
+    body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;padding:0;color:#17221e}
+    h2,h3{text-align:center}
+    table{width:100%;border-collapse:collapse}
+    td,th{border:1px solid #999;padding:7px;font-size:11px}
+    th{background:#edf5ef}
+    .amount{text-align:right;white-space:nowrap}
+    .tot{margin:10px 0;font-weight:bold}
+    thead{display:table-header-group}
+    tr{break-inside:avoid}
+    .bottom-summary{margin-top:18px;padding-top:10px;border-top:2px solid #176b51;break-inside:avoid}
+    .summary-table{width:55%;margin:10px auto}
+    .summary-table th,.summary-table td{font-size:13px;padding:8px}
+    .summary-table td{text-align:right;font-weight:bold}
+    .summary-table .net th,.summary-table .net td{background:#e7f3eb;font-size:14px}
+    .bottom-summary p{text-align:center;font-size:11px;margin:7px}
+    @media print{thead{display:table-header-group}}
+  </style></head><body>
+    <h2>VV-NRWS PHASE-2 NALANDA</h2>
+    <h3>मासिक आय-व्यय विवरण / Monthly Cashbook: ${esc(month)}</h3>
+    <p class="tot">Opening Cash: ${money(d.cash_opening)} | Opening Bank: ${money(d.bank_opening)}</p>
+    <p class="tot">Cash Income (Accounting): ${money(d.cash_income)} | Cash Received (Payment Date): ${money(d.cash_received)} | Cash Expense: ${money(d.cash_expense)} | Cash Closing: ${money(d.cash_closing)}</p>
+    <p class="tot">Bank Income (Accounting): ${money(d.bank_income)} | Bank Received (Payment Date): ${money(d.bank_received)} | Bank Expense: ${money(d.bank_expense)} | Bank Closing: ${money(d.bank_closing)}</p>
+    <p class="tot">Total Income: ${money(totalIncome)} | Total Expense: ${money(totalExpense)}</p>
+    <table><thead><tr><th>लेखा माह/तारीख</th><th>वास्तविक भुगतान तारीख</th><th>No.</th><th>Type</th><th>Party</th><th>Details</th><th>Account</th><th>Amount</th></tr></thead><tbody>${body||emptyRow}</tbody></table>
+    ${bottomTotals}
+    <script>window.onload=()=>setTimeout(()=>window.print(),350)<\\/script>
+  </body></html>`);
+  w.document.close();
+};
 function ledgerTypeChanged(){let income=$("ledgerType").value==="income";$("ledgerPartyLabel").textContent=income?"राशि किससे प्राप्त हुई? (नाम)":"भुगतान किसे किया गया? (नाम)";$("ledgerHouseLabel").textContent=income?"मकान/फ्लैट नंबर":"मकान/फ्लैट नंबर (यदि लागू हो)";}
 $("ledgerType").onchange=ledgerTypeChanged;ledgerTypeChanged();
 
@@ -731,174 +651,21 @@ function libStatus(s){return ({pending:"लंबित",approved:"स्वी�
 async function libraryLoad(){
   if(!sb||profile?.status!=="approved")return;
   $("libraryAdminBox").classList.toggle("hidden",!isLibraryAdmin());
-  $("libAdminTabButton")?.classList.toggle("hidden",!isLibraryAdmin());
-  $("libCirculationReportBox")?.classList.toggle("hidden",!isLibraryAdmin());
-  setLibraryPanel("search");
   await libraryBooksLoad();
   await libraryMyRequestsLoad();
-  await libraryQuotesLoad();
   if(isLibraryAdmin())await libraryAdminRequestsLoad();
 }
 async function libraryBooksLoad(){
   const box=$("libBookList"); if(!box)return;
   box.textContent="पुस्तकें लोड हो रही हैं...";
-  const {data,error}=await sb.from("library_books").select("id,book_code,title,author,category,total_copies,available_copies,is_active,cover_image_url").eq("is_active",true).order("book_code");
+  const {data,error}=await sb.from("library_books").select("id,book_code,title,author,category,total_copies,available_copies,is_active").eq("is_active",true).order("book_code");
   if(error){box.textContent="पुस्तक सूची नहीं खुली: "+error.message;return}
-  window.libraryBookRows=data||[];
-  renderLibrarySummary(window.libraryBookRows);
-  renderLibraryFullBookList(window.libraryBookRows);
   const q=($("libSearch")?.value||"").trim().toLowerCase();
-  if(!q){box.textContent="किताब देखने के लिए पुस्तक का नाम, लेखक या बुक कोड लिखकर खोजें।";return;}
   const rows=(data||[]).filter(b=>[b.book_code,b.title,b.author,b.category].some(v=>String(v||"").toLowerCase().includes(q)));
-  box.innerHTML=rows.length?rows.map(b=>`<div class="item">${b.cover_image_url?`<img class="public-book-cover" src="${esc(b.cover_image_url)}" alt="कवर" loading="lazy">`:`<div class="public-book-cover" style="display:grid;place-items:center;font-size:30px">📘</div>`}<br><b>${esc(b.book_code)} — ${esc(b.title)}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>उपलब्ध प्रतियाँ: ${Number(b.available_copies)||0} / ${Number(b.total_copies)||0}<br><button type="button" data-lib-request="${esc(b.id)}" ${Number(b.available_copies)<1?"disabled":""}>पुस्तक लेने का आवेदन करें</button>${isLibraryAdmin()?` <button type="button" class="secondary" data-lib-cover="${esc(b.id)}" data-current-url="${esc(b.cover_image_url||"")}">कवर फोटो बदलें</button> <button type="button" class="secondary" data-lib-deactivate="${esc(b.id)}">हटाएँ</button>`:""}</div>`).join(""):"आपकी खोज से कोई पुस्तक नहीं मिली।";
+  box.innerHTML=rows.length?rows.map(b=>`<div class="item"><b>${esc(b.book_code)} — ${esc(b.title)}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>उपलब्ध प्रतियाँ: ${Number(b.available_copies)||0} / ${Number(b.total_copies)||0}<br><button type="button" data-lib-request="${esc(b.id)}" ${Number(b.available_copies)<1?"disabled":""}>पुस्तक लेने का आवेदन करें</button>${isLibraryAdmin()?` <button type="button" class="secondary" data-lib-deactivate="${esc(b.id)}">हटाएँ</button>`:""}</div>`).join(""):"कोई पुस्तक उपलब्ध नहीं है।";
   box.querySelectorAll("[data-lib-request]").forEach(btn=>btn.onclick=()=>libraryRequest(btn.dataset.libRequest));
   box.querySelectorAll("[data-lib-deactivate]").forEach(btn=>btn.onclick=()=>libraryDeactivate(btn.dataset.libDeactivate));
-  box.querySelectorAll("[data-lib-cover]").forEach(btn=>btn.onclick=()=>libraryUpdateCover(btn.dataset.libCover,btn.dataset.currentUrl||""));
 }
-function renderLibrarySummary(rows){
-  const books=rows||[];
-  const titles=books.length;
-  const copies=books.reduce((n,b)=>n+(Number(b.total_copies)||0),0);
-  const available=books.reduce((n,b)=>n+(Number(b.available_copies)||0),0);
-  const issued=Math.max(0,copies-available);
-  $("libStatTitles").textContent=String(titles);
-  $("libStatCopies").textContent=String(copies);
-  $("libStatIssued").textContent=String(issued);
-  $("libStatAvailable").textContent=String(available);
-}
-function libraryReportRows(){return (window.libraryBookRows||[]).slice().sort((a,b)=>String(a.book_code||"").localeCompare(String(b.book_code||""),"en"));}
-function renderLibraryFullBookList(rows){
-  const box=$("libFullBookList");if(!box)return;
-  const books=libraryReportRows();
-  if(!books.length){box.innerHTML='<p class="muted">अभी कोई पुस्तक उपलब्ध नहीं है।</p>';return;}
-  box.innerHTML=`<div style="overflow-x:auto"><table class="lib-report-table"><thead><tr><th>क्रम</th><th>बुक कोड</th><th>पुस्तक का नाम</th><th>लेखक</th><th>वर्ग</th><th>कुल</th><th>उपलब्ध</th><th>जारी</th></tr></thead><tbody>${books.map((b,i)=>{const total=Number(b.total_copies)||0,available=Number(b.available_copies)||0;return `<tr><td>${i+1}</td><td>${esc(b.book_code||"—")}</td><td>${esc(b.title||"—")}</td><td>${esc(b.author||"—")}</td><td>${esc(b.category||"—")}</td><td>${total}</td><td>${available}</td><td>${Math.max(0,total-available)}</td></tr>`}).join("")}</tbody></table></div>`;
-}
-function libraryDownloadCsv(){
-  const books=libraryReportRows();if(!books.length){alert("डाउनलोड करने के लिए कोई पुस्तक उपलब्ध नहीं है।");return;}
-  const cols=["क्रम","बुक कोड","पुस्तक का नाम","लेखक","वर्ग","कुल प्रतियाँ","उपलब्ध प्रतियाँ","जारी प्रतियाँ"];
-  const rows=books.map((b,i)=>{const total=Number(b.total_copies)||0,available=Number(b.available_copies)||0;return [i+1,b.book_code||"",b.title||"",b.author||"",b.category||"",total,available,Math.max(0,total-available)]});
-  const csv="\uFEFF"+[cols,...rows].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
-  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
-  const a=document.createElement("a");a.href=url;a.download="VV-NRWS-Library-Book-List.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-  $("libReportMsg").textContent="पुस्तक सूची CSV डाउनलोड शुरू हो गया है। इसे Excel में खोला जा सकता है।";
-}
-function libraryDownloadPdf(){
-  const books=libraryReportRows();if(!books.length){alert("PDF बनाने के लिए कोई पुस्तक उपलब्ध नहीं है।");return;}
-  const w=window.open("","_blank");if(!w){alert("PDF बनाने के लिए ब्राउज़र में पॉप-अप की अनुमति दें।");return;}
-  const total=books.reduce((n,b)=>n+(Number(b.total_copies)||0),0);
-  const available=books.reduce((n,b)=>n+(Number(b.available_copies)||0),0);
-  const issued=Math.max(0,total-available);
-  const body=books.map((b,i)=>{const t=Number(b.total_copies)||0,a=Number(b.available_copies)||0;return `<tr><td>${i+1}</td><td>${esc(b.book_code||"—")}</td><td>${esc(b.title||"—")}</td><td>${esc(b.author||"—")}</td><td>${esc(b.category||"—")}</td><td>${t}</td><td>${a}</td><td>${Math.max(0,t-a)}</td></tr>`}).join("");
-  w.document.write(`<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Library Book Register</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;color:#173d2b;font-size:11px}h1,h2,p{text-align:center;margin:5px}h1{font-size:18px}h2{font-size:15px}.summary{display:flex;justify-content:space-around;gap:12px;margin:16px 0;padding:10px;background:#eff8ef;border:1px solid #d8e9dc}.summary b{font-size:14px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #89978d;padding:6px;text-align:left}th{background:#edf5ef}tr{break-inside:avoid}.foot{text-align:center;margin-top:18px;color:#65746a;font-size:10px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-.lib-section-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 18px}
-.lib-section-tab{margin:0!important;min-width:0;padding:12px 8px!important;font-size:14px!important;line-height:1.25;border:1px solid #d8e7df!important;background:#edf5f0!important;color:#155c45!important}
-.lib-section-tab.active{background:#176b52!important;color:#fff!important;border-color:#176b52!important}
-.lib-section-panel{padding-top:4px}
-@media(min-width:600px){.lib-section-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}}
-</style></head><body><h1>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसाइटी फेज-2, नालंदा</h1><h2>लघु पुस्तकालय — संपूर्ण पुस्तक सूची / Library Book Register</h2><p>रिपोर्ट दिनांक: ${new Date().toLocaleDateString("hi-IN")}</p><div class="summary"><span>कुल पुस्तक शीर्षक: <b>${books.length}</b></span><span>कुल प्रतियाँ: <b>${total}</b></span><span>जारी: <b>${issued}</b></span><span>उपलब्ध: <b>${available}</b></span></div><table><thead><tr><th>क्रम</th><th>बुक कोड</th><th>पुस्तक का नाम</th><th>लेखक</th><th>वर्ग</th><th>कुल</th><th>उपलब्ध</th><th>जारी</th></tr></thead><tbody>${body}</tbody></table><p class="foot">VV-NRWS PHASE-2 NALANDA — पुस्तकालय अभिलेख</p><script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`);
-  w.document.close();
-  $("libReportMsg").textContent="PDF प्रिंट विंडो खुल गई है। वहाँ Save as PDF चुनें।";
-}
-$("libViewReportBtn")?.addEventListener("click",()=>{const box=$("libFullBookList");box.classList.toggle("hidden");$("libViewReportBtn").textContent=box.classList.contains("hidden")?"पूरी सूची देखें":"सूची छिपाएँ";});
-$("libDownloadCsvBtn")?.addEventListener("click",libraryDownloadCsv);
-$("libDownloadPdfBtn")?.addEventListener("click",libraryDownloadPdf);
-$("libLoadCirculationBtn")?.addEventListener("click",libraryLoadCirculationHistory);
-$("libCirculationCsvBtn")?.addEventListener("click",libraryDownloadCirculationCsv);
-$("libCirculationPdfBtn")?.addEventListener("click",libraryDownloadCirculationPdf);
-
-
-function libDateOnly(value){
-  if(!value)return null;
-  const part=String(value).slice(0,10).split("-");
-  if(part.length!==3)return null;
-  const [y,m,d]=part.map(Number);
-  if(!y||!m||!d)return null;
-  return Date.UTC(y,m-1,d);
-}
-function libDateLabel(value){
-  if(!value)return "—";
-  const d=new Date(value);
-  return Number.isNaN(d.getTime())?"—":d.toLocaleDateString("hi-IN");
-}
-function libDaysHeld(issuedAt,returnedAt){
-  const start=libDateOnly(issuedAt);
-  const end=libDateOnly(returnedAt)||libDateOnly(new Date().toISOString());
-  if(start===null||end===null)return "—";
-  return Math.max(0,Math.floor((end-start)/86400000));
-}
-function libraryCirculationRows(){
-  return (window.libraryCirculationData||[]).slice().sort((a,b)=>String(b.issued_at||"").localeCompare(String(a.issued_at||"")));
-}
-async function libraryLoadCirculationHistory(){
-  if(!isLibraryAdmin())return;
-  const box=$("libCirculationList"),msg=$("libCirculationMsg");
-  if(!box)return;
-  msg.textContent="जारी-वापसी रिकॉर्ड लोड हो रहे हैं...";
-  box.classList.remove("hidden");
-
-  try{
-    // Use a narrowly scoped SECURITY DEFINER RPC. It returns member details
-    // only for issued library records and only to the approved library admin.
-    const {data:reportRows,error:reportError}=await sb.rpc("library_circulation_report");
-    if(reportError)throw new Error("रिपोर्ट डेटा नहीं मिला: "+reportError.message);
-
-    const rows0=reportRows||[];
-    if(!rows0.length){
-      window.libraryCirculationData=[];
-      box.innerHTML='<p class="muted">अभी तक कोई पुस्तक जारी नहीं की गई है।</p>';
-      msg.textContent="कुल 0 जारी करने के रिकॉर्ड मिले।";
-      return;
-    }
-
-    window.libraryCirculationData=rows0.map(r=>({
-      id:r.id,status:r.status,requested_at:r.requested_at,issued_at:r.issued_at,
-      due_date:r.due_date,returned_at:r.returned_at,member_id:r.member_id,book_id:r.book_id,
-      profiles:{full_name:r.member_name,house_no:r.member_house_no,mobile_number:r.member_mobile_number},
-      library_books:{book_code:r.book_code,title:r.book_title}
-    }));
-
-    const rows=libraryCirculationRows();
-    box.innerHTML=`<div style="overflow-x:auto"><table class="lib-report-table"><thead><tr><th>बुक कोड / पुस्तक</th><th>सदस्य / मकान</th><th>मोबाइल</th><th>जारी तिथि</th><th>वापसी की अंतिम तिथि</th><th>वास्तविक वापसी</th><th>रखी अवधि (दिन)</th><th>स्थिति</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.library_books?.book_code||"—")} — ${esc(r.library_books?.title||"—")}</td><td>${esc(r.profiles?.full_name||"नाम उपलब्ध नहीं")} / ${esc(r.profiles?.house_no||"—")}</td><td>${esc(r.profiles?.mobile_number||"—")}</td><td>${libDateLabel(r.issued_at)}</td><td>${r.due_date?libDateLabel(r.due_date):"—"}</td><td>${libDateLabel(r.returned_at)}</td><td>${libDaysHeld(r.issued_at,r.returned_at)}</td><td>${esc(libStatus(r.status))}</td></tr>`).join("")}</tbody></table></div>`;
-    const missingNames=rows.filter(r=>!r.profiles?.full_name).length;
-    msg.textContent=`कुल ${rows.length} जारी करने के रिकॉर्ड मिले।${missingNames?` ${missingNames} रिकॉर्ड में सदस्य का नाम उपलब्ध नहीं है; सदस्य प्रोफाइल की अनुमति/ID जाँचें।`:""} जारी पुस्तक अभी सदस्य के पास है तो अवधि आज तक गिनी गई है।`;
-  }catch(error){
-    console.error("Library circulation report error:",error);
-    msg.textContent="रिपोर्ट नहीं खुली: "+(error?.message||String(error));
-    box.innerHTML="";
-    window.libraryCirculationData=null;
-  }
-}
-function libraryCirculationExportRows(){
-  return libraryCirculationRows().map((r,i)=>[
-    i+1,r.library_books?.book_code||"",r.library_books?.title||"",
-    r.profiles?.full_name||"",r.profiles?.house_no||"",r.profiles?.mobile_number||"",
-    libDateLabel(r.issued_at),r.due_date?libDateLabel(r.due_date):"",
-    libDateLabel(r.returned_at),libDaysHeld(r.issued_at,r.returned_at),libStatus(r.status)
-  ]);
-}
-function libraryDownloadCirculationCsv(){
-  if(!isLibraryAdmin()){alert("यह रिपोर्ट केवल पुस्तकालय अध्यक्ष के लिए है।");return;}
-  if(!window.libraryCirculationData){alert("पहले 'जारी-वापसी रिपोर्ट देखें' दबाएँ।");return;}
-  const rows=libraryCirculationExportRows();
-  const cols=["क्रम","बुक कोड","पुस्तक का नाम","सदस्य","मकान/फ्लैट","मोबाइल","जारी तिथि","वापसी की अंतिम तिथि","वास्तविक वापसी तिथि","सदस्य के पास दिन","स्थिति"];
-  const csv="\uFEFF"+[cols,...rows].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
-  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
-  const a=document.createElement("a");a.href=url;a.download="VV-NRWS-Library-Circulation-History.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-  $("libCirculationMsg").textContent="जारी-वापसी इतिहास CSV डाउनलोड शुरू हो गया है।";
-}
-function libraryDownloadCirculationPdf(){
-  if(!isLibraryAdmin()){alert("यह रिपोर्ट केवल पुस्तकालय अध्यक्ष के लिए है।");return;}
-  if(!window.libraryCirculationData){alert("पहले 'जारी-वापसी रिपोर्ट देखें' दबाएँ।");return;}
-  const rows=libraryCirculationRows();
-  if(!rows.length){alert("अभी जारी-वापसी का कोई रिकॉर्ड नहीं है।");return;}
-  const body=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.library_books?.book_code||"—")} — ${esc(r.library_books?.title||"—")}</td><td>${esc(r.profiles?.full_name||"—")} / ${esc(r.profiles?.house_no||"—")}</td><td>${esc(r.profiles?.mobile_number||"—")}</td><td>${libDateLabel(r.issued_at)}</td><td>${r.due_date?libDateLabel(r.due_date):"—"}</td><td>${libDateLabel(r.returned_at)}</td><td>${libDaysHeld(r.issued_at,r.returned_at)}</td><td>${esc(libStatus(r.status))}</td></tr>`).join("");
-  const w=window.open("","_blank");
-  if(!w){alert("PDF बनाने के लिए ब्राउज़र में पॉप-अप की अनुमति दें।");return;}
-  w.document.write(`<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>Library Circulation History</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;color:#173d2b;font-size:10px}h1,h2,p{text-align:center;margin:5px}h1{font-size:17px}h2{font-size:14px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #89978d;padding:5px;text-align:left}th{background:#edf5ef}tr{break-inside:avoid}.foot{text-align:center;margin-top:14px;color:#65746a}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><h1>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसाइटी फेज-2, नालंदा</h1><h2>लघु पुस्तकालय — जारी-वापसी रजिस्टर</h2><p>रिपोर्ट दिनांक: ${new Date().toLocaleDateString("hi-IN")} | कुल रिकॉर्ड: ${rows.length}</p><table><thead><tr><th>क्रम</th><th>पुस्तक</th><th>सदस्य / मकान</th><th>मोबाइल</th><th>जारी तिथि</th><th>अंतिम तिथि</th><th>वापसी तिथि</th><th>रखे दिन</th><th>स्थिति</th></tr></thead><tbody>${body}</tbody></table><p class="foot">अवधि जारी तिथि से वास्तविक वापसी तिथि तक; जारी पुस्तक की अवधि आज तक गिनी गई है।</p><script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`);
-  w.document.close();
-  $("libCirculationMsg").textContent="PDF प्रिंट विंडो खुल गई है। वहाँ Save as PDF चुनें।";
-}
-
 async function libraryRequest(bookId){
   if(!sb||profile?.status!=="approved")return;
   const {data:userData}=await sb.auth.getUser(); const uid=userData?.user?.id;
@@ -939,50 +706,14 @@ async function libraryIssue(id){
   const due=$("libDue_"+id)?.value;if(!due){alert("वापसी की अंतिम तारीख चुनें।");return}
   const {error}=await sb.rpc("library_issue_book",{p_request_id:id,p_due_date:due});
   if(error){alert("पुस्तक जारी नहीं हुई: "+error.message);return}
-  await libraryAdminRequestsLoad();await libraryMyRequestsLoad();await libraryBooksLoad();if(window.libraryCirculationRows)await libraryLoadCirculationHistory();
+  await libraryAdminRequestsLoad();await libraryMyRequestsLoad();await libraryBooksLoad();
 }
 async function libraryReturn(id){
   if(!isLibraryAdmin())return;
   const {error}=await sb.rpc("library_return_book",{p_request_id:id});
   if(error){alert("वापसी दर्ज नहीं हुई: "+error.message);return}
-  await libraryAdminRequestsLoad();await libraryMyRequestsLoad();await libraryBooksLoad();if(window.libraryCirculationRows)await libraryLoadCirculationHistory();
+  await libraryAdminRequestsLoad();await libraryMyRequestsLoad();await libraryBooksLoad();
 }
-
-const LIBRARY_COVER_BUCKET="library-covers",LIBRARY_COVER_MAX_SIZE=5*1024*1024;
-function libraryCoverFileValid(file){
-  if(!file)return "";
-  if(!["image/jpeg","image/png","image/webp"].includes(file.type))return "कृपया JPG, PNG या WEBP फोटो चुनें।";
-  if(file.size>LIBRARY_COVER_MAX_SIZE)return "फोटो का आकार 5 MB से कम रखें।";
-  return "";
-}
-async function libraryUploadCover(file){
-  if(!file)return null;
-  const userResult=await sb.auth.getUser();
-  const user=userResult.data?.user;
-  if(userResult.error||!user)throw new Error("लॉगिन सत्र उपलब्ध नहीं है। कृपया दोबारा लॉगिन करें।");
-  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
-  const path=`${user.id}/${Date.now()}_${crypto.randomUUID()}.${ext}`;
-  const up=await sb.storage.from(LIBRARY_COVER_BUCKET).upload(path,file,{contentType:file.type,upsert:false});
-  if(up.error)throw up.error;
-  const publicResult=sb.storage.from(LIBRARY_COVER_BUCKET).getPublicUrl(path);
-  return publicResult.data.publicUrl;
-}
-async function libraryUpdateCover(id,currentUrl){
-  if(!isLibraryAdmin())return;
-  const picker=document.createElement("input");picker.type="file";picker.accept="image/jpeg,image/png,image/webp";
-  picker.onchange=async()=>{
-    const file=picker.files?.[0];if(!file)return;
-    const invalid=libraryCoverFileValid(file);if(invalid){alert(invalid);return;}
-    try{
-      const url=await libraryUploadCover(file);
-      const {error}=await sb.from("library_books").update({cover_image_url:url}).eq("id",id);
-      if(error)throw error;
-      await libraryBooksLoad();alert("पुस्तक का कवर फोटो अपडेट हो गया।");
-    }catch(e){alert("कवर फोटो सेव नहीं हुआ: "+(e.message||e));}
-  };
-  picker.click();
-}
-
 async function libraryDeactivate(id){
   if(!isLibraryAdmin()||!confirm("क्या इस पुस्तक को सूची से हटाना चाहते हैं?"))return;
   const {error}=await sb.from("library_books").update({is_active:false}).eq("id",id);
@@ -992,71 +723,15 @@ async function libraryAddBook(){
   if(!isLibraryAdmin())return;
   const title=$("libBookTitle").value.trim(),copies=Number($("libBookCopies").value);
   if(!title||!Number.isInteger(copies)||copies<1){say("libAdminMsg","पुस्तक का नाम और कुल प्रतियाँ सही भरें।");return}
-  const coverFile=$("libBookCoverFile").files?.[0]||null;
-  const invalid=libraryCoverFileValid(coverFile);if(invalid){say("libAdminMsg",invalid);return;}
-  const addButton=$("libAddBookBtn");addButton.disabled=true;addButton.textContent="पुस्तक सेव हो रही है...";
-  try{
-    const coverUrl=coverFile?await libraryUploadCover(coverFile):null;
-    const {error}=await sb.from("library_books").insert({title,author:$("libBookAuthor").value.trim()||null,category:$("libBookCategory").value.trim()||null,total_copies:copies,available_copies:copies,cover_image_url:coverUrl});
-    if(error)throw error;
-    $("libBookTitle").value="";$("libBookAuthor").value="";$("libBookCategory").value="";$("libBookCopies").value="1";$("libBookCoverFile").value="";
-    say("libAdminMsg","पुस्तक और उसका कवर फोटो सफलतापूर्वक जोड़ दिया गया।","success");await libraryBooksLoad();
-  }catch(e){say("libAdminMsg","पुस्तक सेव नहीं हुई: "+(e.message||e));}
-  finally{addButton.disabled=false;addButton.textContent="पुस्तक जोड़ें";}
+  const {error}=await sb.from("library_books").insert({title,author:$("libBookAuthor").value.trim()||null,category:$("libBookCategory").value.trim()||null,total_copies:copies,available_copies:copies});
+  if(error){say("libAdminMsg","पुस्तक सेव नहीं हुई: "+error.message);return}
+  $("libBookTitle").value="";$("libBookAuthor").value="";$("libBookCategory").value="";$("libBookCopies").value="1";
+  say("libAdminMsg","पुस्तक सफलतापूर्वक जोड़ दी गई।","success");await libraryBooksLoad();
 }
-
 $("libAddBookBtn")?.addEventListener("click",libraryAddBook);
 $("libRefreshBtn")?.addEventListener("click",libraryBooksLoad);
 $("libRefreshRequestsBtn")?.addEventListener("click",libraryAdminRequestsLoad);
 $("libSearch")?.addEventListener("input",libraryBooksLoad);
-let libraryQuotes=[];
-let libraryQuoteIndex=0;
-async function libraryQuotesLoad(){
-  const {data,error}=await sb.from("library_quotes").select("id,quote_text,author_name,source_title,created_at").eq("is_active",true).order("created_at",{ascending:false});
-  const box=$("libQuoteText");
-  if(error){if(box)box.textContent="उद्धरण लोड नहीं हो सके।";return;}
-  libraryQuotes=data||[];libraryQuoteIndex=0;renderLibraryQuote();
-  if(isLibraryAdmin())renderLibraryQuoteAdmin();
-}
-function renderLibraryQuote(){
-  const q=libraryQuotes[libraryQuoteIndex];
-  $("libQuoteText").textContent=q?`“${q.quote_text}”`:"पुस्तकालय के प्रेरक उद्धरण यहाँ दिखाई देंगे।";
-  $("libQuoteBy").textContent=q?`— ${q.author_name}${q.source_title?" · "+q.source_title:""}`:"";
-  $("libQuoteCount").textContent=libraryQuotes.length?`${libraryQuoteIndex+1} / ${libraryQuotes.length}`:"0 / 0";
-}
-function renderLibraryQuoteAdmin(){
-  const box=$("libQuoteAdminList");if(!box)return;
-  box.innerHTML=libraryQuotes.length?libraryQuotes.map(q=>`<div class="item"><b>${esc(q.author_name)}</b>${q.source_title?` · ${esc(q.source_title)}`:""}<p>${esc(q.quote_text)}</p><button type="button" class="secondary" data-lib-quote-delete="${esc(q.id)}">हटाएँ</button></div>`).join(""):"अभी कोई उद्धरण नहीं जोड़ा गया है।";
-  box.querySelectorAll("[data-lib-quote-delete]").forEach(b=>b.onclick=()=>libraryQuoteDelete(b.dataset.libQuoteDelete));
-}
-async function libraryQuoteAdd(){
-  if(!isLibraryAdmin())return;
-  const quote_text=$("libQuoteInput").value.trim(),author_name=$("libQuoteAuthor").value.trim(),source_title=$("libQuoteSource").value.trim();
-  if(!quote_text||!author_name){$("libQuoteAdminMsg").textContent="उद्धरण और लेखक का नाम भरना जरूरी है।";return;}
-  const {error}=await sb.from("library_quotes").insert({quote_text,author_name,source_title:source_title||null});
-  if(error){$("libQuoteAdminMsg").textContent="उद्धरण सेव नहीं हुआ: "+error.message;return;}
-  $("libQuoteInput").value="";$("libQuoteAuthor").value="";$("libQuoteSource").value="";$("libQuoteAdminMsg").textContent="उद्धरण जोड़ दिया गया है।";await libraryQuotesLoad();
-}
-async function libraryQuoteDelete(id){
-  if(!isLibraryAdmin()||!confirm("क्या यह उद्धरण हटाना चाहते हैं?"))return;
-  const {error}=await sb.from("library_quotes").update({is_active:false}).eq("id",id);
-  if(error){alert("उद्धरण नहीं हटाया गया: "+error.message);return;}await libraryQuotesLoad();
-}
-$("libQuotePrev")?.addEventListener("click",()=>{if(libraryQuotes.length){libraryQuoteIndex=(libraryQuoteIndex-1+libraryQuotes.length)%libraryQuotes.length;renderLibraryQuote();}});
-$("libQuoteNext")?.addEventListener("click",()=>{if(libraryQuotes.length){libraryQuoteIndex=(libraryQuoteIndex+1)%libraryQuotes.length;renderLibraryQuote();}});
-$("libQuoteAddBtn")?.addEventListener("click",libraryQuoteAdd);
-
-function setLibraryPanel(name){
-  const names=["search","myrequests","report","admin"];
-  if(name==="admin"&&!isLibraryAdmin())name="search";
-  names.forEach(key=>{
-    const panel=$("libPanel"+key.charAt(0).toUpperCase()+key.slice(1));
-    const tab=document.querySelector('[data-lib-panel="'+key+'"]');
-    if(panel)panel.classList.toggle("hidden",key!==name);
-    if(tab){tab.classList.toggle("active",key===name);tab.setAttribute("aria-selected",key===name?"true":"false");}
-  });
-}
-document.querySelectorAll("[data-lib-panel]").forEach(tab=>tab.addEventListener("click",()=>setLibraryPanel(tab.dataset.libPanel)));
 
 async function openSocietyReport(download=false){
   const msg=$("reportPdfMsg");
