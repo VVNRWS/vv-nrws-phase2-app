@@ -118,27 +118,6 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
  .office-bearers-card .office-bearer-role{font-size:10px}
 }
 
- .lib-dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
-.lib-stat{background:#eff8ef;border:1px solid #d8e9dc;border-radius:14px;padding:13px 10px;text-align:center;min-width:0}
-.lib-stat small{display:block;color:#587363;font-size:12px;font-weight:650;line-height:1.4}
-.lib-stat b{display:block;color:#075b38;font-size:27px;margin-top:5px}
-.lib-report-card{margin:12px 0;padding:14px}
-.lib-report-card .row{gap:8px}
-.lib-report-card button{font-size:13px;padding:11px 7px}
-.lib-report-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
-.lib-report-table th,.lib-report-table td{border:1px solid #d9e3dc;padding:8px 6px;text-align:left;vertical-align:top}
-.lib-report-table th{background:#edf5ef;color:#174c35}
-@media(max-width:380px){.lib-report-card .row{flex-direction:column}}
-
-
-.lib-quote-card{margin:12px 0 18px;padding:18px 16px;border:1px solid #dce9df;border-radius:18px;background:linear-gradient(135deg,#f0f8ef,#e7f3e9);text-align:center}
-.lib-quote-kicker{font-size:11px;font-weight:800;letter-spacing:.5px;color:#63816d;text-transform:uppercase}
-.lib-quote-text{font-size:17px;font-weight:650;line-height:1.75;color:#174c35;margin:10px 0}
-.lib-quote-by{font-size:13px;color:#64796a;font-weight:700;min-height:20px}
-.lib-quote-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px;color:#52715e;font-size:12px}
-.lib-quote-controls button{width:38px;height:36px;margin:0;padding:0;font-size:24px;line-height:1;border-radius:20px}
-.lib-quote-manage{background:#f7faf7;margin-top:14px}
-
 </style></head><body>
 <header><h1>VV-NRWS PHASE-2 NALANDA</h1><p>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसाइटी फेज-2 नालंदा</p></header><main>
 <div id="configWarning" class="card hidden"><b>सेटअप अधूरा है</b><p class="muted">config.js में Supabase Publishable Key भरें। Secret key कभी न डालें।</p></div>
@@ -313,72 +292,26 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
 
 <div id="libraryTab" class="card hidden">
   <h2>लघु पुस्तकालय / Community Library</h2>
-  <p class="muted">नीचे दिए गए टैब को दबाकर संबंधित जानकारी खोलें।</p>
-  <section id="libDashboardTop">
-    <h3>पुस्तकालय की स्थिति</h3>
-    <div class="lib-dashboard" aria-label="पुस्तकालय की स्थिति">
-      <div class="lib-stat"><small>कुल पुस्तकें (शीर्षक)</small><b id="libStatTitles">—</b></div>
-      <div class="lib-stat"><small>कुल प्रतियाँ</small><b id="libStatCopies">—</b></div>
-      <div class="lib-stat"><small>जारी प्रतियाँ</small><b id="libStatIssued">—</b></div>
-      <div class="lib-stat"><small>उपलब्ध प्रतियाँ</small><b id="libStatAvailable">—</b></div>
-    </div>
-  </section>
-  <section class="lib-quote-card" aria-label="पुस्तक और लेखक के उद्धरण">
-    <div class="lib-quote-kicker">आज का पुस्तक विचार</div>
-    <div id="libQuoteText" class="lib-quote-text">पुस्तकालय के प्रेरक उद्धरण यहाँ दिखाई देंगे।</div>
-    <div id="libQuoteBy" class="lib-quote-by"></div>
-    <div class="lib-quote-controls"><button type="button" class="secondary" id="libQuotePrev" aria-label="पिछला उद्धरण">‹</button><span id="libQuoteCount">0 / 0</span><button type="button" class="secondary" id="libQuoteNext" aria-label="अगला उद्धरण">›</button></div>
-  </section>
-  <div class="lib-section-tabs" role="tablist" aria-label="पुस्तकालय के विभाग">
-    <button type="button" class="lib-section-tab active" data-lib-panel="search" role="tab" aria-selected="true">पुस्तक खोजें</button>
-    <button type="button" class="lib-section-tab" data-lib-panel="myrequests" role="tab" aria-selected="false">मेरे आवेदन</button>
-    <button type="button" class="lib-section-tab" data-lib-panel="report" role="tab" aria-selected="false">रिपोर्ट / PDF</button>
-    <button type="button" id="libAdminTabButton" class="lib-section-tab hidden" data-lib-panel="admin" role="tab" aria-selected="false">प्रबंधन</button>
+  <p class="muted">पुस्तकें खोजें, पुस्तक लेने का आवेदन करें और अपने आवेदन की स्थिति देखें।</p>
+  <div id="libraryAdminBox" class="card hidden">
+    <h3>पुस्तकालय प्रबंधन / Library Admin</h3>
+    <p class="muted">पुस्तकालय अध्यक्ष: श्री संजीत कुमार</p>
+    <label>पुस्तक का नाम *</label><input id="libBookTitle" maxlength="200" placeholder="पुस्तक का नाम">
+    <label>लेखक</label><input id="libBookAuthor" maxlength="160" placeholder="लेखक का नाम">
+    <label>वर्ग / Category</label><input id="libBookCategory" maxlength="100" placeholder="जैसे साहित्य, इतिहास">
+    <label>कुल प्रतियाँ *</label><input id="libBookCopies" type="number" min="1" max="500" value="1">
+    <button type="button" id="libAddBookBtn">पुस्तक जोड़ें</button>
+    <p id="libAdminMsg" class="error" aria-live="polite"></p>
+    <h3>पुस्तक अनुरोध / Member Requests</h3>
+    <button type="button" class="secondary" id="libRefreshRequestsBtn">अनुरोध रिफ्रेश करें</button>
+    <div id="libAdminRequests"></div>
   </div>
-  <section id="libPanelSearch" class="lib-section-panel hidden" role="tabpanel">
-    <h3>उपलब्ध पुस्तकें / Books</h3>
-    <input id="libSearch" placeholder="पुस्तक, लेखक या बुक कोड से खोजें">
-    <button type="button" class="secondary" id="libRefreshBtn">पुस्तक सूची रिफ्रेश करें</button>
-    <div id="libBookList" class="muted">किताब देखने के लिए ऊपर पुस्तक का नाम, लेखक या बुक कोड लिखकर खोजें।</div>
-  </section>
-  <section id="libPanelMyRequests" class="lib-section-panel hidden" role="tabpanel">
-    <h3>मेरे आवेदन / My Requests</h3>
-    <div id="libMyRequests" class="muted">आपके आवेदन यहाँ दिखेंगे।</div>
-  </section>
-  <section id="libPanelReport" class="lib-section-panel hidden" role="tabpanel">
-    <div class="card lib-report-card">
-      <h3>पुस्तक सूची एवं रिपोर्ट / Library Report</h3>
-      <p class="muted">पूरी पुस्तक सूची देखें या डाउनलोड करें। PDF के लिए प्रिंट विंडो में “Save as PDF” चुनें।</p>
-      <div class="row"><button type="button" id="libViewReportBtn" class="secondary">पूरी सूची देखें</button><button type="button" id="libDownloadCsvBtn" class="secondary">Excel / CSV डाउनलोड</button></div>
-      <button type="button" id="libDownloadPdfBtn">PDF रिपोर्ट बनाएँ</button>
-      <p id="libReportMsg" class="muted" aria-live="polite"></p>
-      <div id="libFullBookList" class="hidden"></div>
-    </div>
-  </section>
-  <section id="libPanelAdmin" class="lib-section-panel hidden" role="tabpanel">
-    <div id="libraryAdminBox" class="card hidden">
-      <h3>पुस्तकालय प्रबंधन / Library Admin</h3>
-      <div class="card lib-quote-manage">
-        <h3>उद्धरण स्लाइड प्रबंधन</h3>
-        <label>उद्धरण / Quote *</label><textarea id="libQuoteInput" maxlength="700" placeholder="किसी पुस्तक या लेखक का प्रेरक उद्धरण लिखें"></textarea>
-        <label>लेखक / उद्धरण देने वाले का नाम *</label><input id="libQuoteAuthor" maxlength="160" placeholder="जैसे: मुंशी प्रेमचंद">
-        <label>पुस्तक का नाम (वैकल्पिक)</label><input id="libQuoteSource" maxlength="200" placeholder="जैसे: मानसरोवर">
-        <button type="button" id="libQuoteAddBtn">उद्धरण जोड़ें</button>
-        <p id="libQuoteAdminMsg" class="muted" aria-live="polite"></p>
-        <div id="libQuoteAdminList"></div>
-      </div>
-      <p class="muted">पुस्तकालय अध्यक्ष: श्री संजीत कुमार</p>
-      <label>पुस्तक का नाम *</label><input id="libBookTitle" maxlength="200" placeholder="पुस्तक का नाम">
-      <label>लेखक</label><input id="libBookAuthor" maxlength="160" placeholder="लेखक का नाम">
-      <label>वर्ग / Category</label><input id="libBookCategory" maxlength="100" placeholder="जैसे साहित्य, इतिहास">
-      <label>कुल प्रतियाँ *</label><input id="libBookCopies" type="number" min="1" max="500" value="1">
-      <button type="button" id="libAddBookBtn">पुस्तक जोड़ें</button>
-      <p id="libAdminMsg" class="error" aria-live="polite"></p>
-      <h3>पुस्तक अनुरोध / Member Requests</h3>
-      <button type="button" class="secondary" id="libRefreshRequestsBtn">अनुरोध रिफ्रेश करें</button>
-      <div id="libAdminRequests"></div>
-    </div>
-  </section>
+  <h3>उपलब्ध पुस्तकें / Books</h3>
+  <input id="libSearch" placeholder="पुस्तक या लेखक से खोजें">
+  <button type="button" class="secondary" id="libRefreshBtn">पुस्तक सूची रिफ्रेश करें</button>
+  <div id="libBookList" class="muted">पुस्तक सूची लोड हो रही है...</div>
+  <h3>मेरे आवेदन / My Requests</h3>
+  <div id="libMyRequests" class="muted">आपके आवेदन यहाँ दिखेंगे।</div>
 </div>
 
 <div id="adminTabPanel" class="card hidden"><h2>लंबित सदस्य पंजीकरण</h2><div id="pendingList"></div><h2 style="margin-top:18px">सदस्य सूची</h2><div id="memberList" class="muted">सदस्य सूची लोड हो रही है...</div><div id="editMemberBox" class="card hidden"><h2>सदस्य विवरण संपादित करें</h2><input id="editMemberId" type="hidden"><label>पूरा नाम</label><input id="editMemberName"><label>मकान/फ्लैट नंबर</label><input id="editMemberHouse"><label>मोबाइल नंबर (वैकल्पिक)</label><input id="editMemberMobile" type="tel" inputmode="numeric" maxlength="10"><label>ईमेल</label><input id="editMemberEmail" type="email"><button id="saveMemberBtn">विवरण सेव करें</button><button id="cancelMemberBtn" class="secondary">रद्द करें</button><p id="editMemberMsg" class="error"></p></div>
@@ -503,40 +436,49 @@ async function editLedgerEntry(x){
   const desc=ask("विवरण / Description",x.description||"");if(desc===null)return;
   const amountText=ask("राशि / Amount",x.amount);if(amountText===null)return;
   const amount=Number(amountText);if(!Number.isFinite(amount)||amount<=0)return alert("कृपया सही राशि दर्ज करें।");
-  const date=ask("तारीख YYYY-MM-DD",x.entry_date||"");if(date===null)return;
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return alert("तारीख YYYY-MM-DD प्रारूप में दर्ज करें।");
+  const date=ask("वास्तविक भुगतान तारीख / Payment date (YYYY-MM-DD)",x.entry_date||"");if(date===null)return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date)))return alert("तारीख YYYY-MM-DD प्रारूप में दर्ज करें।");
   const mode=ask("भुगतान का माध्यम / Payment mode",x.payment_mode||"");if(mode===null)return;
   const category=ask("श्रेणी / Category",x.category||"");if(category===null)return;
-  const note=ask("सुधार का कारण लिखें / Correction reason (अनिवार्य)", "");if(note===null)return;
-  if(!note.trim())return alert("सुधार का कारण लिखना आवश्यक है।");
-  if(!confirm("क्या आप इस एंट्री में सुधार सेव करना चाहते हैं? पुरानी रसीद/वाउचर संख्या और सत्यापन टोकन नहीं बदलेंगे।"))return;
-  const payload={party_name:party.trim()||null,house_no:house.trim()||null,description:desc.trim(),amount,entry_date:date,payment_mode:mode.trim()||null,category:category.trim()||null,correction_note:note.trim()};
-  let priorAllocations=[];
+
+  let priorAllocations=[], correctedMonths=[];
   if(x.entry_type==="income"){
     const ar=await sb.from("ledger_entry_allocations").select("accounting_month,amount").eq("ledger_entry_id",x.id).order("accounting_month");
     if(ar.error){alert("महीनेवार आवंटन पढ़ा नहीं जा सका; कोई बदलाव नहीं किया गया: "+ar.error.message);return;}
     priorAllocations=ar.data||[];
+    if(!priorAllocations.length)priorAllocations=[{accounting_month:(x.entry_date||date).slice(0,7)+"-01",amount:Number(x.amount)}];
+    for(let i=0;i<priorAllocations.length;i++){
+      const a=priorAllocations[i],oldMonth=String(a.accounting_month||date).slice(0,7);
+      const month=ask("लेखा माह / Accounting month (YYYY-MM) — किस महीने की मेंटेनेंस/प्राप्ति है?\nप्रविष्टि "+(i+1)+" में वर्तमान माह: "+oldMonth,oldMonth);
+      if(month===null)return;
+      if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))return alert("लेखा माह YYYY-MM प्रारूप में भरें, जैसे 2026-06।");
+      correctedMonths.push(month+"-01");
+    }
+    if(new Set(correctedMonths).size!==correctedMonths.length)return alert("एक ही रसीद में एक महीना दो बार नहीं हो सकता।");
+  }
+  const note=ask("सुधार का कारण लिखें / Correction reason (अनिवार्य)", "");if(note===null)return;
+  if(!note.trim())return alert("सुधार का कारण लिखना आवश्यक है।");
+  if(!confirm("क्या आप इस एंट्री में सुधार सेव करना चाहते हैं? वास्तविक भुगतान तारीख और लेखा माह अलग-अलग सुरक्षित रहेंगे। पुरानी रसीद/वाउचर संख्या नहीं बदलेगी।"))return;
+  const payload={party_name:party.trim()||null,house_no:house.trim()||null,description:desc.trim(),amount,entry_date:date,payment_mode:mode.trim()||null,category:category.trim()||null,correction_note:note.trim()};
+  let allocations=[];
+  if(x.entry_type==="income"){
+    const oldTotal=priorAllocations.reduce((sum,a)=>sum+Number(a.amount||0),0);
+    let centsLeft=Math.round(amount*100);
+    allocations=priorAllocations.map((a,i)=>{
+      let cents=i===priorAllocations.length-1?centsLeft:Math.round((oldTotal>0?Number(a.amount||0)/oldTotal:1/priorAllocations.length)*Math.round(amount*100));
+      centsLeft-=cents;
+      return {ledger_entry_id:x.id,accounting_month:correctedMonths[i],amount:cents/100};
+    });
   }
   const result=await sb.from("ledger_entries").update(payload).eq("id",x.id).select("id").single();
   if(result.error){alert("सुधार सेव नहीं हुआ: "+result.error.message);return;}
   if(x.entry_type==="income"){
-    let allocations=priorAllocations;
-    if(!allocations.length){allocations=[{accounting_month:(x.entry_date||date).slice(0,7)+"-01",amount:amount}];}
-    else {
-      const oldTotal=allocations.reduce((sum,a)=>sum+Number(a.amount||0),0);
-      let centsLeft=Math.round(amount*100);
-      allocations=allocations.map((a,i)=>{
-        let cents=i===allocations.length-1?centsLeft:Math.round((oldTotal>0?Number(a.amount||0)/oldTotal:1/allocations.length)*Math.round(amount*100));
-        centsLeft-=cents;
-        return {ledger_entry_id:x.id,accounting_month:a.accounting_month,amount:cents/100};
-      });
-    }
     const del=await sb.from("ledger_entry_allocations").delete().eq("ledger_entry_id",x.id);
-    if(del.error){alert("राशि मुख्य Ledger में सेव हुई, लेकिन महीनेवार आवंटन अपडेट नहीं हुआ: "+del.error.message+"। कृपया इसे दोबारा न बदलें और सहायता लें।");await ledgerLoad();return;}
-    const ins=await sb.from("ledger_entry_allocations").insert(allocations.map(a=>({...a,ledger_entry_id:x.id})));
-    if(ins.error){alert("राशि मुख्य Ledger में सेव हुई, लेकिन महीनेवार आवंटन दोबारा सेव नहीं हुआ: "+ins.error.message+"। कृपया इसे दोबारा न बदलें और सहायता लें।");await ledgerLoad();return;}
+    if(del.error){alert("मुख्य Ledger सेव हुआ, लेकिन पुराने महीनेवार आवंटन हट नहीं सके: "+del.error.message+"। कृपया इस एंट्री को दोबारा न बदलें और सहायता लें।");await ledgerLoad();return;}
+    const ins=await sb.from("ledger_entry_allocations").insert(allocations);
+    if(ins.error){alert("मुख्य Ledger सेव हुआ, लेकिन महीनेवार आवंटन दोबारा सेव नहीं हुआ: "+ins.error.message+"। कृपया इसे दोबारा न बदलें और सहायता लें।");await ledgerLoad();return;}
   }
-  alert("एंट्री और महीनेवार आवंटन सफलतापूर्वक सुधारे गए। पुरानी रसीद संख्या सुरक्षित है।");
+  alert("एंट्री, वास्तविक भुगतान तारीख और लेखा माह सफलतापूर्वक सुधारे गए। पुरानी रसीद संख्या सुरक्षित है।");
   await ledgerLoad();
 }
 async function printLedger(x){if(!x)return;let allocRows=[];if(x.entry_type==="income"){let ar=await sb.from("ledger_entry_allocations").select("accounting_month,amount").eq("ledger_entry_id",x.id).order("accounting_month");if(ar.error){alert("रसीद के महीनेवार विवरण को पढ़ा नहीं जा सका: "+ar.error.message);return;}allocRows=ar.data||[];}let receipt=x.entry_type==="income",number=docNo(x)||"—",verifyUrl=location.origin+location.pathname+"?verify="+encodeURIComponent(number)+"&token="+encodeURIComponent(x.verification_token||""),title=receipt?"प्राप्ति रसीद / PAYMENT RECEIPT":"भुगतान वाउचर / PAYMENT VOUCHER";let w=window.open("","_blank");if(!w){alert("PDF बनाने के लिए पॉप-अप अनुमति दें / Allow pop-ups to create PDF");return}w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>@page{size:A4;margin:16mm}*{box-sizing:border-box}body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;padding:0;color:#17221e;font-size:14px}.wrap{border:2px solid #176b51;padding:22px;max-width:720px;margin:0 auto}h1,h2{text-align:center;margin:6px}h1{font-size:22px}h2{font-size:18px}.society-en{text-align:center;font-size:12px;letter-spacing:.4px}.doc-title{text-align:center;margin:20px 0 8px;color:#176b51}table{width:100%;border-collapse:collapse;margin-top:20px;table-layout:fixed}td{border:1px solid #aaa;padding:10px;vertical-align:top}td:first-child{width:38%;font-weight:600;background:#f4f8f5}.foot{text-align:center;margin-top:24px;color:#176b51;font-weight:bold}.small{text-align:center;color:#555;font-size:11px}.amount{font-size:18px;font-weight:800}.no-print{display:none}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.wrap{break-inside:avoid}}</style></head><body><div class="wrap"><h2>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसायटी फेज-2, नालंदा</h2><p class="society-en">VASTU VIHAR NALANDA RESIDENTIAL WELFARE SOCIETY PHASE-2, NALANDA</p><h1 class="doc-title">${title}</h1><table><tr><td>क्रमांक / No.</td><td><b>${esc(number)}</b></td></tr><tr><td>${receipt?"जिनसे राशि प्राप्त हुई / Received from":"जिन्हें भुगतान किया गया / Paid to"}</td><td>${esc(x.party_name||"—")}</td></tr><tr><td>मकान संख्या / House No.</td><td>${esc(x.house_no||"—")}</td></tr><tr><td>विवरण / Description</td><td>${esc(x.description)}</td></tr>${allocRows.length?`<tr><td>शुल्क के महीने / Accounting months</td><td>${allocRows.map(a=>{let [yy,mm]=a.accounting_month.slice(0,10).split("-").map(Number);let monthName=new Date(yy,mm-1,1).toLocaleDateString("en-US",{month:"long",year:"numeric"});return esc(monthName+" : "+money(a.amount))}).join("<br>")}</td></tr>`:""}<tr><td>राशि / Amount</td><td><b class="amount">${money(x.amount)}</b></td></tr><tr><td>वास्तविक भुगतान दिनांक / Actual Payment Date</td><td>${esc(x.entry_date||"—")}</td></tr><tr><td>भुगतान माध्यम / Payment mode</td><td>${esc(x.payment_mode||"—")}</td></tr></table><div id="qrcode" style="display:flex;justify-content:center;margin:16px"></div><p class="small">QR से दस्तावेज़ सत्यापित करें / Scan to verify</p><p class="foot">यह दस्तावेज़ सिस्टम द्वारा स्वतः जनरेट किया गया है।<br>This document is system-generated and does not require a handwritten signature.</p><p class="small">VV-NRWS PHASE-2 NALANDA</p></div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>window.onload=async()=>{try{if(document.fonts&&document.fonts.ready)await document.fonts.ready; if(window.QRCode&&document.getElementById("qrcode")){new QRCode(document.getElementById("qrcode"),{text:${JSON.stringify(verifyUrl)},width:112,height:112});}}catch(e){document.getElementById("qrcode").innerHTML="<small>QR उपलब्ध नहीं / QR unavailable</small>";}setTimeout(()=>window.print(),800)}<\/script></body></html>`);w.document.close()}
@@ -555,7 +497,62 @@ $("ledgerType").onchange=ledgerTypeChanged;ledgerTypeChanged();
 async function openingLoad(){let yr=Number($("openingYear").value)||new Date().getFullYear();let fy=yr+"-04-01";let r=await sb.from("society_opening_balances").select("cash_opening,bank_opening,notes").eq("fiscal_year_start",fy).maybeSingle();if(r.error){say("openingMsg",r.error.message);return}$("openingCash").value=r.data?.cash_opening??0;$("openingBank").value=r.data?.bank_opening??0;$("openingNote").value="";let a=await sb.from("society_opening_balance_audit").select("fiscal_year_start,old_cash_opening,new_cash_opening,old_bank_opening,new_bank_opening,changed_at,change_note").eq("fiscal_year_start",fy).order("changed_at",{ascending:false}).limit(20);$("openingAudit").innerHTML=a.error?esc(a.error.message):(a.data||[]).map(x=>`<div class="item">${new Date(x.changed_at).toLocaleString("hi-IN")} — Cash: ${money(x.old_cash_opening)} → ${money(x.new_cash_opening)}; Bank: ${money(x.old_bank_opening)} → ${money(x.new_bank_opening)}<br>${esc(x.change_note||"")}</div>`).join("")||"अभी कोई परिवर्तन नहीं / No changes yet"}
 $("openingYear").onchange=openingLoad;
 $("saveOpeningBtn").onclick=async()=>{let yr=Number($("openingYear").value),cash=Number($("openingCash").value),bank=Number($("openingBank").value);if(!Number.isInteger(yr)||!Number.isFinite(cash)||cash<0||!Number.isFinite(bank)||bank<0)return say("openingMsg","वर्ष और सही नकद/बैंक राशि भरें।");let r=await sb.from("society_opening_balances").upsert({fiscal_year_start:yr+"-04-01",cash_opening:cash,bank_opening:bank,notes:$("openingNote").value.trim()||null,updated_by:(await sb.auth.getUser()).data.user.id},{onConflict:"fiscal_year_start"});if(r.error)return say("openingMsg",r.error.message);say("openingMsg","प्रारंभिक बैलेंस सेव हो गया / Opening balances saved.","success");await openingLoad()};
-$("annualReportBtn").onclick=async()=>{let yr=Number($("annualYear").value);if(!Number.isInteger(yr)||yr<2000)return alert("वित्तीय वर्ष का सही प्रारंभ वर्ष भरें");let r=await sb.rpc("ledger_annual_report",{p_fiscal_year:yr});if(r.error)return alert(r.error.message);let d=r.data||{},w=window.open("","_blank");if(!w)return alert("पॉप-अप अनुमति दें");w.document.write(`<html><head><meta charset="utf-8"><title>Annual Cashbook</title><style>@page{size:A4;margin:16mm}body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;padding:0;color:#17221e}h2,h3{text-align:center}p{font-size:14px;padding:8px;border-bottom:1px solid #ddd;break-inside:avoid}</style></head><body><h2>VV-NRWS PHASE-2 NALANDA</h2><h3>वार्षिक आय-व्यय विवरण / Annual Cashbook ${yr}-${yr+1}</h3><p>Total Income / कुल आय: ${money(d.total_income)}</p><p>Total Expense / कुल व्यय: ${money(d.total_expense)}</p><p>Cash Income (Accounting Month): ${money(d.cash_income)} | Cash Received (Payment Date): ${money(d.cash_received_by_payment_date)} | Cash Expense: ${money(d.cash_expense)}</p><p>Bank Income (Accounting Month): ${money(d.bank_income)} | Bank Received (Payment Date): ${money(d.bank_received_by_payment_date)} | Bank Expense: ${money(d.bank_expense)}</p><p>Net Balance: ${money(Number(d.total_income)-Number(d.total_expense))}</p><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>`);w.document.close()};
+$("annualReportBtn").onclick=async()=>{
+  let yr=Number($("annualYear").value);
+  if(!Number.isInteger(yr)||yr<2000)return alert("वित्तीय वर्ष का सही प्रारंभ वर्ष भरें");
+  const months=[];
+  for(let m=4;m<=12;m++)months.push(`${yr}-${String(m).padStart(2,"0")}`);
+  for(let m=1;m<=3;m++)months.push(`${yr+1}-${String(m).padStart(2,"0")}`);
+  let results;
+  try{
+    results=await Promise.all(months.map(async ym=>{
+      const r=await sb.rpc("ledger_monthly_report",{p_month:ym+"-01"});
+      if(r.error)throw new Error(`${ym}: ${r.error.message}`);
+      const d=r.data||{};
+      return {ym,cashIncome:Number(d.cash_income||0),bankIncome:Number(d.bank_income||0),
+        totalIncome:Number(d.total_income||0),cashExpense:Number(d.cash_expense||0),
+        bankExpense:Number(d.bank_expense||0),totalExpense:Number(d.total_expense||0),
+        net:Number(d.total_income||0)-Number(d.total_expense||0)};
+    }));
+  }catch(e){return alert("मासिक विवरण नहीं बन पाया: "+e.message);}
+  const sum=k=>results.reduce((a,x)=>a+x[k],0);
+  const totalIncome=sum("totalIncome"),totalExpense=sum("totalExpense");
+  const monthRows=results.map(x=>`<tr>
+    <td>${monthLabel(x.ym)}</td><td class="num">${money(x.cashIncome)}</td>
+    <td class="num">${money(x.bankIncome)}</td><td class="num">${money(x.totalIncome)}</td>
+    <td class="num">${money(x.cashExpense)}</td><td class="num">${money(x.bankExpense)}</td>
+    <td class="num">${money(x.totalExpense)}</td><td class="num">${money(x.net)}</td>
+  </tr>`).join("");
+  let w=window.open("","_blank");
+  if(!w)return alert("पॉप-अप अनुमति दें");
+  w.document.write(`<html><head><meta charset="utf-8"><title>Annual Cashbook</title><style>
+    @page{size:A4 landscape;margin:12mm}
+    body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;color:#17221e}
+    h2,h3{text-align:center;margin:7px}
+    p{font-size:12px;padding:6px;border-bottom:1px solid #ddd}
+    table{width:100%;border-collapse:collapse;margin-top:14px}
+    th,td{border:1px solid #999;padding:7px;font-size:10px}
+    th{background:#edf5ef}td.num{text-align:right;white-space:nowrap}
+    tfoot{font-weight:bold;background:#e7f3eb}
+    .summary{margin-top:18px;border-top:2px solid #176b51;padding-top:8px;break-inside:avoid}
+    .summary strong{display:inline-block;margin:6px 18px 6px 0}
+  </style></head><body>
+    <h2>VV-NRWS PHASE-2 NALANDA</h2>
+    <h3>वार्षिक आय-व्यय विवरण / Annual Cashbook ${yr}-${yr+1}</h3>
+    <p>वित्तीय वर्ष: अप्रैल ${yr} से मार्च ${yr+1} तक | प्रत्येक माह का आय-व्यय अलग-अलग</p>
+    <table><thead><tr><th>माह / Month</th><th>नकद आय</th><th>बैंक आय</th><th>कुल आय</th><th>नकद व्यय</th><th>बैंक व्यय</th><th>कुल व्यय</th><th>शुद्ध अंतर</th></tr></thead>
+    <tbody>${monthRows}</tbody><tfoot><tr><td>वार्षिक कुल / Total</td>
+    <td class="num">${money(sum("cashIncome"))}</td><td class="num">${money(sum("bankIncome"))}</td>
+    <td class="num">${money(totalIncome)}</td><td class="num">${money(sum("cashExpense"))}</td>
+    <td class="num">${money(sum("bankExpense"))}</td><td class="num">${money(totalExpense)}</td>
+    <td class="num">${money(totalIncome-totalExpense)}</td></tr></tfoot></table>
+    <section class="summary"><strong>कुल वार्षिक आय: ${money(totalIncome)}</strong>
+    <strong>कुल वार्षिक व्यय: ${money(totalExpense)}</strong>
+    <strong>आय - व्यय / Net Balance: ${money(totalIncome-totalExpense)}</strong></section>
+    <script>window.onload=()=>setTimeout(()=>window.print(),350)<\\/script>
+  </body></html>`);
+  w.document.close();
+};
 function monthLabel(ym){return new Date(ym+"-01T00:00:00").toLocaleDateString("hi-IN",{month:"long",year:"numeric"})}
 function rateForMonth(prop,rateRows,ym){let cutoff=ym+"-01",candidates=(rateRows||[]).filter(r=>r.effective_from<=cutoff);for(let scope of ["property","property_type","uniform"]){let hits=candidates.filter(r=>r.rate_scope===scope&&(scope==="property"?r.property_id===prop.property_id:scope==="property_type"?r.property_type===prop.property_type:true)).sort((a,b)=>b.effective_from.localeCompare(a.effective_from));if(hits.length)return Number(hits[0].amount)||0}if(prop.property_type==="Bungalow"&&ym>="2026-04"&&ym<="2026-10")return 800;return null}
 let currentStatement=null;
@@ -663,11 +660,8 @@ function libStatus(s){return ({pending:"लंबित",approved:"स्वी�
 async function libraryLoad(){
   if(!sb||profile?.status!=="approved")return;
   $("libraryAdminBox").classList.toggle("hidden",!isLibraryAdmin());
-  $("libAdminTabButton")?.classList.toggle("hidden",!isLibraryAdmin());
-  setLibraryPanel("search");
   await libraryBooksLoad();
   await libraryMyRequestsLoad();
-  await libraryQuotesLoad();
   if(isLibraryAdmin())await libraryAdminRequestsLoad();
 }
 async function libraryBooksLoad(){
@@ -675,64 +669,12 @@ async function libraryBooksLoad(){
   box.textContent="पुस्तकें लोड हो रही हैं...";
   const {data,error}=await sb.from("library_books").select("id,book_code,title,author,category,total_copies,available_copies,is_active").eq("is_active",true).order("book_code");
   if(error){box.textContent="पुस्तक सूची नहीं खुली: "+error.message;return}
-  window.libraryBookRows=data||[];
-  renderLibrarySummary(window.libraryBookRows);
-  renderLibraryFullBookList(window.libraryBookRows);
   const q=($("libSearch")?.value||"").trim().toLowerCase();
-  if(!q){box.textContent="किताब देखने के लिए पुस्तक का नाम, लेखक या बुक कोड लिखकर खोजें।";return;}
   const rows=(data||[]).filter(b=>[b.book_code,b.title,b.author,b.category].some(v=>String(v||"").toLowerCase().includes(q)));
-  box.innerHTML=rows.length?rows.map(b=>`<div class="item"><b>${esc(b.book_code)} — ${esc(b.title)}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>उपलब्ध प्रतियाँ: ${Number(b.available_copies)||0} / ${Number(b.total_copies)||0}<br><button type="button" data-lib-request="${esc(b.id)}" ${Number(b.available_copies)<1?"disabled":""}>पुस्तक लेने का आवेदन करें</button>${isLibraryAdmin()?` <button type="button" class="secondary" data-lib-deactivate="${esc(b.id)}">हटाएँ</button>`:""}</div>`).join(""):"आपकी खोज से कोई पुस्तक नहीं मिली।";
+  box.innerHTML=rows.length?rows.map(b=>`<div class="item"><b>${esc(b.book_code)} — ${esc(b.title)}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>उपलब्ध प्रतियाँ: ${Number(b.available_copies)||0} / ${Number(b.total_copies)||0}<br><button type="button" data-lib-request="${esc(b.id)}" ${Number(b.available_copies)<1?"disabled":""}>पुस्तक लेने का आवेदन करें</button>${isLibraryAdmin()?` <button type="button" class="secondary" data-lib-deactivate="${esc(b.id)}">हटाएँ</button>`:""}</div>`).join(""):"कोई पुस्तक उपलब्ध नहीं है।";
   box.querySelectorAll("[data-lib-request]").forEach(btn=>btn.onclick=()=>libraryRequest(btn.dataset.libRequest));
   box.querySelectorAll("[data-lib-deactivate]").forEach(btn=>btn.onclick=()=>libraryDeactivate(btn.dataset.libDeactivate));
 }
-function renderLibrarySummary(rows){
-  const books=rows||[];
-  const titles=books.length;
-  const copies=books.reduce((n,b)=>n+(Number(b.total_copies)||0),0);
-  const available=books.reduce((n,b)=>n+(Number(b.available_copies)||0),0);
-  const issued=Math.max(0,copies-available);
-  $("libStatTitles").textContent=String(titles);
-  $("libStatCopies").textContent=String(copies);
-  $("libStatIssued").textContent=String(issued);
-  $("libStatAvailable").textContent=String(available);
-}
-function libraryReportRows(){return (window.libraryBookRows||[]).slice().sort((a,b)=>String(a.book_code||"").localeCompare(String(b.book_code||""),"en"));}
-function renderLibraryFullBookList(rows){
-  const box=$("libFullBookList");if(!box)return;
-  const books=libraryReportRows();
-  if(!books.length){box.innerHTML='<p class="muted">अभी कोई पुस्तक उपलब्ध नहीं है।</p>';return;}
-  box.innerHTML=`<div style="overflow-x:auto"><table class="lib-report-table"><thead><tr><th>क्रम</th><th>बुक कोड</th><th>पुस्तक का नाम</th><th>लेखक</th><th>वर्ग</th><th>कुल</th><th>उपलब्ध</th><th>जारी</th></tr></thead><tbody>${books.map((b,i)=>{const total=Number(b.total_copies)||0,available=Number(b.available_copies)||0;return `<tr><td>${i+1}</td><td>${esc(b.book_code||"—")}</td><td>${esc(b.title||"—")}</td><td>${esc(b.author||"—")}</td><td>${esc(b.category||"—")}</td><td>${total}</td><td>${available}</td><td>${Math.max(0,total-available)}</td></tr>`}).join("")}</tbody></table></div>`;
-}
-function libraryDownloadCsv(){
-  const books=libraryReportRows();if(!books.length){alert("डाउनलोड करने के लिए कोई पुस्तक उपलब्ध नहीं है।");return;}
-  const cols=["क्रम","बुक कोड","पुस्तक का नाम","लेखक","वर्ग","कुल प्रतियाँ","उपलब्ध प्रतियाँ","जारी प्रतियाँ"];
-  const rows=books.map((b,i)=>{const total=Number(b.total_copies)||0,available=Number(b.available_copies)||0;return [i+1,b.book_code||"",b.title||"",b.author||"",b.category||"",total,available,Math.max(0,total-available)]});
-  const csv="\uFEFF"+[cols,...rows].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
-  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
-  const a=document.createElement("a");a.href=url;a.download="VV-NRWS-Library-Book-List.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-  $("libReportMsg").textContent="पुस्तक सूची CSV डाउनलोड शुरू हो गया है। इसे Excel में खोला जा सकता है।";
-}
-function libraryDownloadPdf(){
-  const books=libraryReportRows();if(!books.length){alert("PDF बनाने के लिए कोई पुस्तक उपलब्ध नहीं है।");return;}
-  const w=window.open("","_blank");if(!w){alert("PDF बनाने के लिए ब्राउज़र में पॉप-अप की अनुमति दें।");return;}
-  const total=books.reduce((n,b)=>n+(Number(b.total_copies)||0),0);
-  const available=books.reduce((n,b)=>n+(Number(b.available_copies)||0),0);
-  const issued=Math.max(0,total-available);
-  const body=books.map((b,i)=>{const t=Number(b.total_copies)||0,a=Number(b.available_copies)||0;return `<tr><td>${i+1}</td><td>${esc(b.book_code||"—")}</td><td>${esc(b.title||"—")}</td><td>${esc(b.author||"—")}</td><td>${esc(b.category||"—")}</td><td>${t}</td><td>${a}</td><td>${Math.max(0,t-a)}</td></tr>`}).join("");
-  w.document.write(`<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Library Book Register</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;color:#173d2b;font-size:11px}h1,h2,p{text-align:center;margin:5px}h1{font-size:18px}h2{font-size:15px}.summary{display:flex;justify-content:space-around;gap:12px;margin:16px 0;padding:10px;background:#eff8ef;border:1px solid #d8e9dc}.summary b{font-size:14px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #89978d;padding:6px;text-align:left}th{background:#edf5ef}tr{break-inside:avoid}.foot{text-align:center;margin-top:18px;color:#65746a;font-size:10px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-.lib-section-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 18px}
-.lib-section-tab{margin:0!important;min-width:0;padding:12px 8px!important;font-size:14px!important;line-height:1.25;border:1px solid #d8e7df!important;background:#edf5f0!important;color:#155c45!important}
-.lib-section-tab.active{background:#176b52!important;color:#fff!important;border-color:#176b52!important}
-.lib-section-panel{padding-top:4px}
-@media(min-width:600px){.lib-section-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}}
-</style></head><body><h1>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसाइटी फेज-2, नालंदा</h1><h2>लघु पुस्तकालय — संपूर्ण पुस्तक सूची / Library Book Register</h2><p>रिपोर्ट दिनांक: ${new Date().toLocaleDateString("hi-IN")}</p><div class="summary"><span>कुल पुस्तक शीर्षक: <b>${books.length}</b></span><span>कुल प्रतियाँ: <b>${total}</b></span><span>जारी: <b>${issued}</b></span><span>उपलब्ध: <b>${available}</b></span></div><table><thead><tr><th>क्रम</th><th>बुक कोड</th><th>पुस्तक का नाम</th><th>लेखक</th><th>वर्ग</th><th>कुल</th><th>उपलब्ध</th><th>जारी</th></tr></thead><tbody>${body}</tbody></table><p class="foot">VV-NRWS PHASE-2 NALANDA — पुस्तकालय अभिलेख</p><script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`);
-  w.document.close();
-  $("libReportMsg").textContent="PDF प्रिंट विंडो खुल गई है। वहाँ Save as PDF चुनें।";
-}
-$("libViewReportBtn")?.addEventListener("click",()=>{const box=$("libFullBookList");box.classList.toggle("hidden");$("libViewReportBtn").textContent=box.classList.contains("hidden")?"पूरी सूची देखें":"सूची छिपाएँ";});
-$("libDownloadCsvBtn")?.addEventListener("click",libraryDownloadCsv);
-$("libDownloadPdfBtn")?.addEventListener("click",libraryDownloadPdf);
-
 async function libraryRequest(bookId){
   if(!sb||profile?.status!=="approved")return;
   const {data:userData}=await sb.auth.getUser(); const uid=userData?.user?.id;
@@ -799,54 +741,6 @@ $("libAddBookBtn")?.addEventListener("click",libraryAddBook);
 $("libRefreshBtn")?.addEventListener("click",libraryBooksLoad);
 $("libRefreshRequestsBtn")?.addEventListener("click",libraryAdminRequestsLoad);
 $("libSearch")?.addEventListener("input",libraryBooksLoad);
-let libraryQuotes=[];
-let libraryQuoteIndex=0;
-async function libraryQuotesLoad(){
-  const {data,error}=await sb.from("library_quotes").select("id,quote_text,author_name,source_title,created_at").eq("is_active",true).order("created_at",{ascending:false});
-  const box=$("libQuoteText");
-  if(error){if(box)box.textContent="उद्धरण लोड नहीं हो सके।";return;}
-  libraryQuotes=data||[];libraryQuoteIndex=0;renderLibraryQuote();
-  if(isLibraryAdmin())renderLibraryQuoteAdmin();
-}
-function renderLibraryQuote(){
-  const q=libraryQuotes[libraryQuoteIndex];
-  $("libQuoteText").textContent=q?`“${q.quote_text}”`:"पुस्तकालय के प्रेरक उद्धरण यहाँ दिखाई देंगे।";
-  $("libQuoteBy").textContent=q?`— ${q.author_name}${q.source_title?" · "+q.source_title:""}`:"";
-  $("libQuoteCount").textContent=libraryQuotes.length?`${libraryQuoteIndex+1} / ${libraryQuotes.length}`:"0 / 0";
-}
-function renderLibraryQuoteAdmin(){
-  const box=$("libQuoteAdminList");if(!box)return;
-  box.innerHTML=libraryQuotes.length?libraryQuotes.map(q=>`<div class="item"><b>${esc(q.author_name)}</b>${q.source_title?` · ${esc(q.source_title)}`:""}<p>${esc(q.quote_text)}</p><button type="button" class="secondary" data-lib-quote-delete="${esc(q.id)}">हटाएँ</button></div>`).join(""):"अभी कोई उद्धरण नहीं जोड़ा गया है।";
-  box.querySelectorAll("[data-lib-quote-delete]").forEach(b=>b.onclick=()=>libraryQuoteDelete(b.dataset.libQuoteDelete));
-}
-async function libraryQuoteAdd(){
-  if(!isLibraryAdmin())return;
-  const quote_text=$("libQuoteInput").value.trim(),author_name=$("libQuoteAuthor").value.trim(),source_title=$("libQuoteSource").value.trim();
-  if(!quote_text||!author_name){$("libQuoteAdminMsg").textContent="उद्धरण और लेखक का नाम भरना जरूरी है।";return;}
-  const {error}=await sb.from("library_quotes").insert({quote_text,author_name,source_title:source_title||null});
-  if(error){$("libQuoteAdminMsg").textContent="उद्धरण सेव नहीं हुआ: "+error.message;return;}
-  $("libQuoteInput").value="";$("libQuoteAuthor").value="";$("libQuoteSource").value="";$("libQuoteAdminMsg").textContent="उद्धरण जोड़ दिया गया है।";await libraryQuotesLoad();
-}
-async function libraryQuoteDelete(id){
-  if(!isLibraryAdmin()||!confirm("क्या यह उद्धरण हटाना चाहते हैं?"))return;
-  const {error}=await sb.from("library_quotes").update({is_active:false}).eq("id",id);
-  if(error){alert("उद्धरण नहीं हटाया गया: "+error.message);return;}await libraryQuotesLoad();
-}
-$("libQuotePrev")?.addEventListener("click",()=>{if(libraryQuotes.length){libraryQuoteIndex=(libraryQuoteIndex-1+libraryQuotes.length)%libraryQuotes.length;renderLibraryQuote();}});
-$("libQuoteNext")?.addEventListener("click",()=>{if(libraryQuotes.length){libraryQuoteIndex=(libraryQuoteIndex+1)%libraryQuotes.length;renderLibraryQuote();}});
-$("libQuoteAddBtn")?.addEventListener("click",libraryQuoteAdd);
-
-function setLibraryPanel(name){
-  const names=["search","myrequests","report","admin"];
-  if(name==="admin"&&!isLibraryAdmin())name="search";
-  names.forEach(key=>{
-    const panel=$("libPanel"+key.charAt(0).toUpperCase()+key.slice(1));
-    const tab=document.querySelector('[data-lib-panel="'+key+'"]');
-    if(panel)panel.classList.toggle("hidden",key!==name);
-    if(tab){tab.classList.toggle("active",key===name);tab.setAttribute("aria-selected",key===name?"true":"false");}
-  });
-}
-document.querySelectorAll("[data-lib-panel]").forEach(tab=>tab.addEventListener("click",()=>setLibraryPanel(tab.dataset.libPanel)));
 
 async function openSocietyReport(download=false){
   const msg=$("reportPdfMsg");
