@@ -119,6 +119,15 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
 }
 
 .public-book-cover{width:76px;height:108px;object-fit:cover;border-radius:8px;border:1px solid #d9e4dc;background:#f2f5f2;display:inline-block;vertical-align:middle;margin:6px 0}
+
+.lib-section-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+.lib-section-tab{margin:0!important;min-width:0;padding:12px 8px!important;font-size:14px!important;line-height:1.25;border:1px solid #d8e7df!important;background:#edf5f0!important;color:#155c45!important}
+.lib-section-tab.active{background:#176b52!important;color:#fff!important;border-color:#176b52!important}
+.lib-section-panel{padding-top:4px}
+@media(min-width:600px){.lib-section-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+
+.library-book-row{display:flex;gap:12px;align-items:flex-start}.library-book-info{min-width:0;flex:1}.lib-dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.lib-stat{padding:14px;border:1px solid #dce9df;border-radius:12px;background:#f3f8f4;display:flex;flex-direction:column;gap:6px}.lib-stat b{font-size:24px;color:#155a38}.lib-report-table{width:100%;border-collapse:collapse;font-size:13px}.lib-report-table th,.lib-report-table td{border:1px solid #d8e2da;padding:7px;text-align:left}.lib-report-table th{background:#edf5ef}
 </style></head><body>
 <header><h1>VV-NRWS PHASE-2 NALANDA</h1><p>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसाइटी फेज-2 नालंदा</p></header><main>
 <div id="configWarning" class="card hidden"><b>सेटअप अधूरा है</b><p class="muted">config.js में Supabase Publishable Key भरें। Secret key कभी न डालें।</p></div>
@@ -293,28 +302,59 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
 
 <div id="libraryTab" class="card hidden">
   <h2>लघु पुस्तकालय / Community Library</h2>
-  <p class="muted">पुस्तकें खोजें, पुस्तक लेने का आवेदन करें और अपने आवेदन की स्थिति देखें।</p>
-  <div id="libraryAdminBox" class="card hidden">
-    <h3>पुस्तकालय प्रबंधन / Library Admin</h3>
-    <p class="muted">पुस्तकालय अध्यक्ष: श्री संजीत कुमार</p>
-    <label>पुस्तक का नाम *</label><input id="libBookTitle" maxlength="200" placeholder="पुस्तक का नाम">
-    <label>लेखक</label><input id="libBookAuthor" maxlength="160" placeholder="लेखक का नाम">
-    <label>वर्ग / Category</label><input id="libBookCategory" maxlength="100" placeholder="जैसे साहित्य, इतिहास">
-    <label>कुल प्रतियाँ *</label><input id="libBookCopies" type="number" min="1" max="500" value="1">
-    <label>पुस्तक का कवर फोटो (वैकल्पिक)</label><input id="libBookCoverFile" type="file" accept="image/jpeg,image/png,image/webp">
-    <p class="muted">JPG, PNG या WEBP फोटो चुनें। अधिकतम आकार 5 MB। बाद में भी कवर फोटो बदला जा सकता है।</p>
-    <button type="button" id="libAddBookBtn">पुस्तक जोड़ें</button>
-    <p id="libAdminMsg" class="error" aria-live="polite"></p>
-    <h3>पुस्तक अनुरोध / Member Requests</h3>
-    <button type="button" class="secondary" id="libRefreshRequestsBtn">अनुरोध रिफ्रेश करें</button>
-    <div id="libAdminRequests"></div>
+  <p class="muted">नीचे दिए गए टैब को दबाकर संबंधित जानकारी खोलें।</p>
+  <div class="lib-section-tabs" role="tablist" aria-label="पुस्तकालय के विभाग">
+    <button type="button" class="lib-section-tab active" data-lib-panel="dashboard" role="tab" aria-selected="true">डैशबोर्ड</button>
+    <button type="button" class="lib-section-tab" data-lib-panel="search" role="tab" aria-selected="false">पुस्तक खोजें</button>
+    <button type="button" class="lib-section-tab" data-lib-panel="myrequests" role="tab" aria-selected="false">मेरे आवेदन</button>
+    <button type="button" class="lib-section-tab" data-lib-panel="report" role="tab" aria-selected="false">रिपोर्ट / PDF</button>
+    <button type="button" id="libAdminTabButton" class="lib-section-tab hidden" data-lib-panel="admin" role="tab" aria-selected="false">प्रबंधन</button>
   </div>
-  <h3>उपलब्ध पुस्तकें / Books</h3>
-  <input id="libSearch" placeholder="पुस्तक या लेखक से खोजें">
-  <button type="button" class="secondary" id="libRefreshBtn">पुस्तक सूची रिफ्रेश करें</button>
-  <div id="libBookList" class="muted">पुस्तक सूची लोड हो रही है...</div>
-  <h3>मेरे आवेदन / My Requests</h3>
-  <div id="libMyRequests" class="muted">आपके आवेदन यहाँ दिखेंगे।</div>
+  <section id="libPanelDashboard" class="lib-section-panel" role="tabpanel">
+    <h3>पुस्तकालय की स्थिति</h3>
+    <div class="lib-dashboard" aria-label="पुस्तकालय की स्थिति">
+      <div class="lib-stat"><small>कुल पुस्तकें (शीर्षक)</small><b id="libStatTitles">—</b></div>
+      <div class="lib-stat"><small>कुल प्रतियाँ</small><b id="libStatCopies">—</b></div>
+      <div class="lib-stat"><small>जारी प्रतियाँ</small><b id="libStatIssued">—</b></div>
+      <div class="lib-stat"><small>उपलब्ध प्रतियाँ</small><b id="libStatAvailable">—</b></div>
+    </div>
+  </section>
+  <section id="libPanelSearch" class="lib-section-panel hidden" role="tabpanel">
+    <h3>उपलब्ध पुस्तकें / Books</h3>
+    <input id="libSearch" placeholder="पुस्तक, लेखक या बुक कोड से खोजें">
+    <button type="button" class="secondary" id="libRefreshBtn">पुस्तक सूची रिफ्रेश करें</button>
+    <div id="libBookList" class="muted">किताब देखने के लिए ऊपर पुस्तक का नाम, लेखक या बुक कोड लिखकर खोजें।</div>
+  </section>
+  <section id="libPanelMyRequests" class="lib-section-panel hidden" role="tabpanel">
+    <h3>मेरे आवेदन / My Requests</h3>
+    <div id="libMyRequests" class="muted">आपके आवेदन यहाँ दिखेंगे।</div>
+  </section>
+  <section id="libPanelReport" class="lib-section-panel hidden" role="tabpanel">
+    <div class="card lib-report-card">
+      <h3>पुस्तक सूची एवं रिपोर्ट / Library Report</h3>
+      <p class="muted">पूरी पुस्तक सूची देखें या डाउनलोड करें। PDF के लिए प्रिंट विंडो में “Save as PDF” चुनें।</p>
+      <div class="row"><button type="button" id="libViewReportBtn" class="secondary">पूरी सूची देखें</button><button type="button" id="libDownloadCsvBtn" class="secondary">Excel / CSV डाउनलोड</button></div>
+      <button type="button" id="libDownloadPdfBtn">PDF रिपोर्ट बनाएँ</button>
+      <p id="libReportMsg" class="muted" aria-live="polite"></p>
+      <div id="libFullBookList" class="hidden"></div>
+    </div>
+  </section>
+  <section id="libPanelAdmin" class="lib-section-panel hidden" role="tabpanel">
+    <div id="libraryAdminBox" class="card hidden">
+      <h3>पुस्तकालय प्रबंधन / Library Admin</h3>
+      <p class="muted">पुस्तकालय अध्यक्ष: श्री संजीत कुमार</p>
+      <label>पुस्तक का नाम *</label><input id="libBookTitle" maxlength="200" placeholder="पुस्तक का नाम">
+      <label>लेखक</label><input id="libBookAuthor" maxlength="160" placeholder="लेखक का नाम">
+      <label>वर्ग / Category</label><input id="libBookCategory" maxlength="100" placeholder="जैसे साहित्य, इतिहास">
+      <label>कुल प्रतियाँ *</label><input id="libBookCopies" type="number" min="1" max="500" value="1">
+      <label>कवर फोटो / Book Cover (JPG, PNG, WEBP; अधिकतम 5 MB)</label><input id="libBookCoverFile" type="file" accept="image/jpeg,image/png,image/webp">
+      <button type="button" id="libAddBookBtn">पुस्तक जोड़ें</button>
+      <p id="libAdminMsg" class="error" aria-live="polite"></p>
+      <h3>पुस्तक अनुरोध / Member Requests</h3>
+      <button type="button" class="secondary" id="libRefreshRequestsBtn">अनुरोध रिफ्रेश करें</button>
+      <div id="libAdminRequests"></div>
+    </div>
+  </section>
 </div>
 
 <div id="adminTabPanel" class="card hidden"><h2>लंबित सदस्य पंजीकरण</h2><div id="pendingList"></div><h2 style="margin-top:18px">सदस्य सूची</h2><div id="memberList" class="muted">सदस्य सूची लोड हो रही है...</div><div id="editMemberBox" class="card hidden"><h2>सदस्य विवरण संपादित करें</h2><input id="editMemberId" type="hidden"><label>पूरा नाम</label><input id="editMemberName"><label>मकान/फ्लैट नंबर</label><input id="editMemberHouse"><label>मोबाइल नंबर (वैकल्पिक)</label><input id="editMemberMobile" type="tel" inputmode="numeric" maxlength="10"><label>ईमेल</label><input id="editMemberEmail" type="email"><button id="saveMemberBtn">विवरण सेव करें</button><button id="cancelMemberBtn" class="secondary">रद्द करें</button><p id="editMemberMsg" class="error"></p></div>
@@ -663,6 +703,8 @@ function libStatus(s){return ({pending:"लंबित",approved:"स्वी�
 async function libraryLoad(){
   if(!sb||profile?.status!=="approved")return;
   $("libraryAdminBox").classList.toggle("hidden",!isLibraryAdmin());
+  $("libAdminTabButton")?.classList.toggle("hidden",!isLibraryAdmin());
+  setLibraryPanel("dashboard");
   await libraryBooksLoad();
   await libraryMyRequestsLoad();
   if(isLibraryAdmin())await libraryAdminRequestsLoad();
@@ -672,9 +714,12 @@ async function libraryBooksLoad(){
   box.textContent="पुस्तकें लोड हो रही हैं...";
   const {data,error}=await sb.from("library_books").select("id,book_code,title,author,category,total_copies,available_copies,is_active,cover_image_url").eq("is_active",true).order("book_code");
   if(error){box.textContent="पुस्तक सूची नहीं खुली: "+error.message;return}
+  window.libraryBookRows=data||[];
+  renderLibrarySummary(window.libraryBookRows);
+  renderLibraryFullBookList(window.libraryBookRows);
   const q=($("libSearch")?.value||"").trim().toLowerCase();
   const rows=(data||[]).filter(b=>[b.book_code,b.title,b.author,b.category].some(v=>String(v||"").toLowerCase().includes(q)));
-  box.innerHTML=rows.length?rows.map(b=>`<div class="item">${b.cover_image_url?`<img class="public-book-cover" src="${esc(b.cover_image_url)}" alt="${esc(b.title)} का कवर" loading="lazy">`:`<div class="public-book-cover" style="display:grid;place-items:center;font-size:30px">📘</div>`}<br><b>${esc(b.book_code)} — ${esc(b.title)}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>उपलब्ध प्रतियाँ: ${Number(b.available_copies)||0} / ${Number(b.total_copies)||0}<br><button type="button" data-lib-request="${esc(b.id)}" ${Number(b.available_copies)<1?"disabled":""}>पुस्तक लेने का आवेदन करें</button>${isLibraryAdmin()?` <button type="button" class="secondary" data-lib-cover="${esc(b.id)}">कवर फोटो बदलें</button> <button type="button" class="secondary" data-lib-deactivate="${esc(b.id)}">हटाएँ</button>`:""}</div>`).join(""):"कोई पुस्तक उपलब्ध नहीं है।";
+  box.innerHTML=rows.length?rows.map(b=>`<div class="item library-book-row">${b.cover_image_url?`<img class="public-book-cover" src="${esc(b.cover_image_url)}" alt="${esc(b.title)} का कवर" loading="lazy">`:`<div class="public-book-cover" style="display:grid;place-items:center;font-size:30px">📘</div>`}<div class="library-book-info"><b>${esc(b.book_code)} — ${esc(b.title)}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>उपलब्ध प्रतियाँ: ${Number(b.available_copies)||0} / ${Number(b.total_copies)||0}<br><button type="button" data-lib-request="${esc(b.id)}" ${Number(b.available_copies)<1?"disabled":""}>पुस्तक लेने का आवेदन करें</button>${isLibraryAdmin()?` <button type="button" class="secondary" data-lib-cover="${esc(b.id)}">कवर फोटो बदलें</button> <button type="button" class="secondary" data-lib-deactivate="${esc(b.id)}">हटाएँ</button>`:""}</div></div>`).join(""):"कोई पुस्तक उपलब्ध नहीं है।";
   box.querySelectorAll("[data-lib-request]").forEach(btn=>btn.onclick=()=>libraryRequest(btn.dataset.libRequest));
   box.querySelectorAll("[data-lib-deactivate]").forEach(btn=>btn.onclick=()=>libraryDeactivate(btn.dataset.libDeactivate));
   box.querySelectorAll("[data-lib-cover]").forEach(btn=>btn.onclick=()=>libraryUpdateCover(btn.dataset.libCover));
@@ -793,6 +838,147 @@ async function openSocietyReport(download=false){
 }
 $("viewAugOctReportBtn").onclick=()=>openSocietyReport(false);
 $("downloadAugOctReportBtn").onclick=()=>openSocietyReport(true);
+function renderLibrarySummary(rows){
+  const books=rows||[];
+  const titles=books.length;
+  const copies=books.reduce((n,b)=>n+(Number(b.total_copies)||0),0);
+  const available=books.reduce((n,b)=>n+(Number(b.available_copies)||0),0);
+  const issued=Math.max(0,copies-available);
+  $("libStatTitles").textContent=String(titles);
+  $("libStatCopies").textContent=String(copies);
+  $("libStatIssued").textContent=String(issued);
+  $("libStatAvailable").textContent=String(available);
+}
+function libraryReportRows(){return (window.libraryBookRows||[]).slice().sort((a,b)=>String(a.book_code||"").localeCompare(String(b.book_code||""),"en"));}
+function renderLibraryFullBookList(rows){
+  const box=$("libFullBookList");if(!box)return;
+  const books=libraryReportRows();
+  if(!books.length){box.innerHTML='<p class="muted">अभी कोई पुस्तक उपलब्ध नहीं है।</p>';return;}
+  box.innerHTML=`<div style="overflow-x:auto"><table class="lib-report-table"><thead><tr><th>क्रम</th><th>बुक कोड</th><th>पुस्तक का नाम</th><th>लेखक</th><th>वर्ग</th><th>कुल</th><th>उपलब्ध</th><th>जारी</th></tr></thead><tbody>${books.map((b,i)=>{const total=Number(b.total_copies)||0,available=Number(b.available_copies)||0;return `<tr><td>${i+1}</td><td>${esc(b.book_code||"—")}</td><td>${esc(b.title||"—")}</td><td>${esc(b.author||"—")}</td><td>${esc(b.category||"—")}</td><td>${total}</td><td>${available}</td><td>${Math.max(0,total-available)}</td></tr>`}).join("")}</tbody></table></div>`;
+}
+function libraryDownloadCsv(){
+  const books=libraryReportRows();if(!books.length){alert("डाउनलोड करने के लिए कोई पुस्तक उपलब्ध नहीं है।");return;}
+  const cols=["क्रम","बुक कोड","पुस्तक का नाम","लेखक","वर्ग","कुल प्रतियाँ","उपलब्ध प्रतियाँ","जारी प्रतियाँ"];
+  const rows=books.map((b,i)=>{const total=Number(b.total_copies)||0,available=Number(b.available_copies)||0;return [i+1,b.book_code||"",b.title||"",b.author||"",b.category||"",total,available,Math.max(0,total-available)]});
+  const csv="\uFEFF"+[cols,...rows].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
+  const a=document.createElement("a");a.href=url;a.download="VV-NRWS-Library-Book-List.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  $("libReportMsg").textContent="पुस्तक सूची CSV डाउनलोड शुरू हो गया है। इसे Excel में खोला जा सकता है।";
+}
+function libraryDownloadPdf(){
+  const books=libraryReportRows();if(!books.length){alert("PDF बनाने के लिए कोई पुस्तक उपलब्ध नहीं है।");return;}
+  const w=window.open("","_blank");if(!w){alert("PDF बनाने के लिए ब्राउज़र में पॉप-अप की अनुमति दें।");return;}
+  const total=books.reduce((n,b)=>n+(Number(b.total_copies)||0),0);
+  const available=books.reduce((n,b)=>n+(Number(b.available_copies)||0),0);
+  const issued=Math.max(0,total-available);
+  const body=books.map((b,i)=>{const t=Number(b.total_copies)||0,a=Number(b.available_copies)||0;return `<tr><td>${i+1}</td><td>${esc(b.book_code||"—")}</td><td>${esc(b.title||"—")}</td><td>${esc(b.author||"—")}</td><td>${esc(b.category||"—")}</td><td>${t}</td><td>${a}</td><td>${Math.max(0,t-a)}</td></tr>`}).join("");
+  w.document.write(`<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Library Book Register</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;color:#173d2b;font-size:11px}h1,h2,p{text-align:center;margin:5px}h1{font-size:18px}h2{font-size:15px}.summary{display:flex;justify-content:space-around;gap:12px;margin:16px 0;padding:10px;background:#eff8ef;border:1px solid #d8e9dc}.summary b{font-size:14px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #89978d;padding:6px;text-align:left}th{background:#edf5ef}tr{break-inside:avoid}.foot{text-align:center;margin-top:18px;color:#65746a;font-size:10px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.lib-section-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+.lib-section-tab{margin:0!important;min-width:0;padding:12px 8px!important;font-size:14px!important;line-height:1.25;border:1px solid #d8e7df!important;background:#edf5f0!important;color:#155c45!important}
+.lib-section-tab.active{background:#176b52!important;color:#fff!important;border-color:#176b52!important}
+.lib-section-panel{padding-top:4px}
+@media(min-width:600px){.lib-section-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style></head><body><h1>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसाइटी फेज-2, नालंदा</h1><h2>लघु पुस्तकालय — संपूर्ण पुस्तक सूची / Library Book Register</h2><p>रिपोर्ट दिनांक: ${new Date().toLocaleDateString("hi-IN")}</p><div class="summary"><span>कुल पुस्तक शीर्षक: <b>${books.length}</b></span><span>कुल प्रतियाँ: <b>${total}</b></span><span>जारी: <b>${issued}</b></span><span>उपलब्ध: <b>${available}</b></span></div><table><thead><tr><th>क्रम</th><th>बुक कोड</th><th>पुस्तक का नाम</th><th>लेखक</th><th>वर्ग</th><th>कुल</th><th>उपलब्ध</th><th>जारी</th></tr></thead><tbody>${body}</tbody></table><p class="foot">VV-NRWS PHASE-2 NALANDA — पुस्तकालय अभिलेख</p><script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`);
+  w.document.close();
+  $("libReportMsg").textContent="PDF प्रिंट विंडो खुल गई है। वहाँ Save as PDF चुनें।";
+}
+$("libViewReportBtn")?.addEventListener("click",()=>{const box=$("libFullBookList");box.classList.toggle("hidden");$("libViewReportBtn").textContent=box.classList.contains("hidden")?"पूरी सूची देखें":"सूची छिपाएँ";});
+$("libDownloadCsvBtn")?.addEventListener("click",libraryDownloadCsv);
+$("libDownloadPdfBtn")?.addEventListener("click",libraryDownloadPdf);
+
+async function libraryRequest(bookId){
+  if(!sb||profile?.status!=="approved")return;
+  const {data:userData}=await sb.auth.getUser(); const uid=userData?.user?.id;
+  if(!uid){alert("कृपया दोबारा लॉगिन करें।");return}
+  const {error}=await sb.from("library_requests").insert({book_id:bookId,member_id:uid});
+  if(error){alert("आवेदन नहीं हो सका: "+error.message);return}
+  alert("पुस्तक के लिए आपका आवेदन भेज दिया गया है।");
+  await libraryMyRequestsLoad();
+  if(isLibraryAdmin())await libraryAdminRequestsLoad();
+}
+async function libraryMyRequestsLoad(){
+  const box=$("libMyRequests");if(!box)return;
+  const {data:userData}=await sb.auth.getUser();const uid=userData?.user?.id;
+  if(!uid){box.textContent="लॉगिन विवरण उपलब्ध नहीं है।";return}
+  const {data,error}=await sb.from("library_requests").select("id,status,requested_at,issued_at,due_date,returned_at,library_books(book_code,title)").eq("member_id",uid).order("requested_at",{ascending:false});
+  if(error){box.textContent="आवेदन लोड नहीं हुए: "+error.message;return}
+  box.innerHTML=(data||[]).length?(data||[]).map(r=>`<div class="item"><b>${esc(r.library_books?.book_code||"")} — ${esc(r.library_books?.title||"पुस्तक")}</b><br>स्थिति: ${esc(libStatus(r.status))}<br>आवेदन: ${r.requested_at?new Date(r.requested_at).toLocaleDateString("en-IN"):"—"}<br>जारी तिथि: ${r.issued_at?new Date(r.issued_at).toLocaleDateString("en-IN"):"—"}<br>वापसी की अंतिम तिथि: ${r.due_date||"—"}<br>वापसी तिथि: ${r.returned_at?new Date(r.returned_at).toLocaleDateString("en-IN"):"—"}</div>`).join(""):"अभी आपने किसी पुस्तक के लिए आवेदन नहीं किया है।";
+}
+async function libraryAdminRequestsLoad(){
+  const box=$("libAdminRequests");if(!box||!isLibraryAdmin())return;
+  box.textContent="अनुरोध लोड हो रहे हैं...";
+  const {data,error}=await sb.from("library_requests").select("id,status,requested_at,due_date,member_id,profiles(full_name,house_no,mobile_number),library_books(book_code,title)").order("requested_at",{ascending:false});
+  if(error){box.textContent="अनुरोध नहीं खुले: "+error.message;return}
+  box.innerHTML=(data||[]).length?(data||[]).map(r=>`<div class="item"><b>${esc(r.library_books?.book_code||"")} — ${esc(r.library_books?.title||"")}</b><br>सदस्य: ${esc(r.profiles?.full_name||"—")} (${esc(r.profiles?.house_no||"")})<br>मोबाइल: ${esc(r.profiles?.mobile_number||"—")}<br>स्थिति: ${esc(libStatus(r.status))}<br>${r.status==="pending"?`<button data-lib-approve="${r.id}">स्वीकृत करें</button> <button class="secondary" data-lib-reject="${r.id}">अस्वीकार करें</button>`:""}${r.status==="approved"?`<label>वापसी की तारीख</label><input type="date" id="libDue_${r.id}"><button data-lib-issue="${r.id}">पुस्तक जारी करें</button>`:""}${r.status==="issued"?`<button data-lib-return="${r.id}">पुस्तक वापस प्राप्त करें</button>`:""}</div>`).join(""):"अभी कोई आवेदन नहीं आया है।";
+  box.querySelectorAll("[data-lib-approve]").forEach(b=>b.onclick=()=>librarySetStatus(b.dataset.libApprove,"approved"));
+  box.querySelectorAll("[data-lib-reject]").forEach(b=>b.onclick=()=>librarySetStatus(b.dataset.libReject,"rejected"));
+  box.querySelectorAll("[data-lib-issue]").forEach(b=>b.onclick=()=>libraryIssue(b.dataset.libIssue));
+  box.querySelectorAll("[data-lib-return]").forEach(b=>b.onclick=()=>libraryReturn(b.dataset.libReturn));
+}
+async function librarySetStatus(id,status){
+  if(!isLibraryAdmin())return;
+  const {error}=await sb.from("library_requests").update({status,handled_by:(await sb.auth.getUser()).data.user.id}).eq("id",id).eq("status","pending");
+  if(error){alert(error.message);return}
+  await libraryAdminRequestsLoad();await libraryMyRequestsLoad();
+}
+async function libraryIssue(id){
+  if(!isLibraryAdmin())return;
+  const due=$("libDue_"+id)?.value;if(!due){alert("वापसी की अंतिम तारीख चुनें।");return}
+  const {error}=await sb.rpc("library_issue_book",{p_request_id:id,p_due_date:due});
+  if(error){alert("पुस्तक जारी नहीं हुई: "+error.message);return}
+  await libraryAdminRequestsLoad();await libraryMyRequestsLoad();await libraryBooksLoad();
+}
+async function libraryReturn(id){
+  if(!isLibraryAdmin())return;
+  const {error}=await sb.rpc("library_return_book",{p_request_id:id});
+  if(error){alert("वापसी दर्ज नहीं हुई: "+error.message);return}
+  await libraryAdminRequestsLoad();await libraryMyRequestsLoad();await libraryBooksLoad();
+}
+async function libraryDeactivate(id){
+  if(!isLibraryAdmin()||!confirm("क्या इस पुस्तक को सूची से हटाना चाहते हैं?"))return;
+  const {error}=await sb.from("library_books").update({is_active:false}).eq("id",id);
+  if(error){alert(error.message);return} await libraryBooksLoad();
+}
+async function libraryAddBook(){
+  if(!isLibraryAdmin())return;
+  const title=$("libBookTitle").value.trim(),copies=Number($("libBookCopies").value);
+  if(!title||!Number.isInteger(copies)||copies<1){say("libAdminMsg","पुस्तक का नाम और कुल प्रतियाँ सही भरें।");return}
+  const {error}=await sb.from("library_books").insert({title,author:$("libBookAuthor").value.trim()||null,category:$("libBookCategory").value.trim()||null,total_copies:copies,available_copies:copies});
+  if(error){say("libAdminMsg","पुस्तक सेव नहीं हुई: "+error.message);return}
+  $("libBookTitle").value="";$("libBookAuthor").value="";$("libBookCategory").value="";$("libBookCopies").value="1";
+  say("libAdminMsg","पुस्तक सफलतापूर्वक जोड़ दी गई।","success");await libraryBooksLoad();
+}
+$("libAddBookBtn")?.addEventListener("click",libraryAddBook);
+$("libRefreshBtn")?.addEventListener("click",libraryBooksLoad);
+$("libRefreshRequestsBtn")?.addEventListener("click",libraryAdminRequestsLoad);
+$("libSearch")?.addEventListener("input",libraryBooksLoad);
+function setLibraryPanel(name){
+  const names=["dashboard","search","myrequests","report","admin"];
+  if(name==="admin"&&!isLibraryAdmin())name="dashboard";
+  names.forEach(key=>{
+    const panel=$("libPanel"+key.charAt(0).toUpperCase()+key.slice(1));
+    const tab=document.querySelector('[data-lib-panel="'+key+'"]');
+    if(panel)panel.classList.toggle("hidden",key!==name);
+    if(tab){tab.classList.toggle("active",key===name);tab.setAttribute("aria-selected",key===name?"true":"false");}
+  });
+}
+document.querySelectorAll("[data-lib-panel]").forEach(tab=>tab.addEventListener("click",()=>setLibraryPanel(tab.dataset.libPanel)));
+
+async function openSocietyReport(download=false){
+  const msg=$("reportPdfMsg");
+  if(profile?.status!=="approved")return;
+  if(!sb){msg.textContent="Supabase सेटअप उपलब्ध नहीं है।";return}
+  msg.textContent="रिपोर्ट तैयार हो रही है...";
+  const options=download?{download:"maintenance-aug-oct-2026.pdf"}:undefined;
+  const result=await sb.storage.from("society-reports").createSignedUrl("maintenance-aug-oct-2026.pdf",300,options);
+  if(result.error){msg.textContent="PDF नहीं खुल सकी: "+result.error.message;return}
+  msg.textContent="लिंक 5 मिनट तक मान्य रहेगा।";
+  if(download){const a=document.createElement("a");a.href=result.data.signedUrl;a.download="maintenance-aug-oct-2026.pdf";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();}
+  else{const w=window.open(result.data.signedUrl,"_blank","noopener");if(!w)msg.textContent="ब्राउज़र ने नया टैब रोका है। कृपया डाउनलोड बटन दबाएँ।";}
+}
+$("viewAugOctReportBtn").onclick=()=>openSocietyReport(false);
+$("downloadAugOctReportBtn").onclick=()=>openSocietyReport(true);
+
 function propertyOptions(selected=""){$("propertyLinkedProfile").innerHTML=`<option value="">अभी किसी सदस्य से लिंक नहीं</option>`+(window.approvedMembers||[]).map(m=>`<option value="${m.id}" ${m.id===selected?"selected":""}>${esc(m.full_name||"—")} — ${esc(m.house_no||"मकान नंबर उपलब्ध नहीं")}</option>`).join("")}
 function currentRateForProperty(p,rateRows){let chosen=null;for(const scope of ["property","property_type","uniform"]){const hit=(rateRows||[]).find(r=>r.rate_scope===scope&&(scope==="property"?r.property_id===p.property_id:scope==="property_type"?r.property_type===p.property_type:true));if(hit){chosen=hit.amount;break}}return chosen}
 function renderProperties(){let q=($("propertySearch")?.value||"").trim().toLowerCase(),rows=(window.propertyRows||[]).filter(p=>[p.house_no,p.owner_name,p.property_type,p.property_status].some(v=>String(v||"").toLowerCase().includes(q)));$("propertyList").innerHTML=rows.length?rows.map(p=>{let rate=currentRateForProperty(p,window.propertyRateRows),linked=(window.approvedMembers||[]).find(m=>m.id===p.linked_profile_id);return `<div class="item"><b>${esc(p.house_no)}</b> <span class="status">${esc(p.property_status)}</span><p>मालिक: ${esc(p.owner_name||"नाम उपलब्ध नहीं")}</p><p>प्रकार: ${esc(p.property_type)} | मासिक मेंटेनेंस: ${rate==null?"दर उपलब्ध नहीं":money(rate)}</p><p>मोबाइल: ${esc(p.mobile_number||"—")}</p><p>लिंक्ड ऐप सदस्य: ${esc(linked?.full_name||"नहीं जुड़ा है")}</p>${isOfficeBearer()?`<button class="secondary" data-edit-property="${p.property_id}">संपत्ति संपादित करें</button>`:""}</div>`}).join(""):"कोई संपत्ति नहीं मिली / No properties found.";document.querySelectorAll("[data-edit-property]").forEach(b=>b.onclick=()=>editProperty((window.propertyRows||[]).find(p=>p.property_id===b.dataset.editProperty)))}
