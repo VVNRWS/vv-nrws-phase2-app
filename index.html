@@ -128,8 +128,36 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
 
 
 .library-book-row{display:flex;gap:12px;align-items:flex-start}.library-book-info{min-width:0;flex:1}.lib-dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.lib-stat{padding:14px;border:1px solid #dce9df;border-radius:12px;background:#f3f8f4;display:flex;flex-direction:column;gap:6px}.lib-stat b{font-size:24px;color:#155a38}.lib-report-table{width:100%;border-collapse:collapse;font-size:13px}.lib-report-table th,.lib-report-table td{border:1px solid #d8e2da;padding:7px;text-align:left}.lib-report-table th{background:#edf5ef}
-</style></head><body>
+</style>
+<style>
+#publicLibrarySection{max-width:900px;margin:16px auto;padding:0 12px}
+#publicLibrarySection .card{padding:16px}
+.public-catalogue-row{display:flex;gap:12px;padding:12px 0;border-top:1px solid #e2e9e4;break-inside:avoid;page-break-inside:avoid}
+.public-catalogue-cover{width:82px;height:112px;flex:0 0 82px;object-fit:contain;background:#f1f5f2;border:1px solid #dce5df;border-radius:6px}
+.public-catalogue-info{min-width:0;flex:1}
+.public-catalogue-info b{color:#155a38}
+#libraryPublicQr canvas,#libraryPublicQr img{max-width:190px;height:auto}
+@media print{
+ body.public-library-mode header,body.public-library-mode #publicLibrarySearch,body.public-library-mode #publicLibraryActions,body.public-library-mode #publicLibraryMessage,body.public-library-mode #publicLibrarySection label{display:none!important}
+ body.public-library-mode #publicLibrarySection{display:block!important;max-width:none;margin:0;padding:0}
+ body.public-library-mode #publicLibraryCard{border:0;box-shadow:none;padding:0}
+ body.public-library-mode .public-catalogue-row{break-inside:avoid;page-break-inside:avoid}
+ body:not(.public-library-mode) #libraryPublicQrCard{display:none!important}
+}
+</style>
+</head><body>
 <header><h1>VV-NRWS PHASE-2 NALANDA</h1><p>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसाइटी फेज-2 नालंदा</p></header><main>
+<section id="publicLibrarySection" class="hidden" aria-label="सार्वजनिक पुस्तक सूची">
+  <div class="card" id="publicLibraryCard">
+    <h2>📚 लघु पुस्तकालय — सार्वजनिक पुस्तक सूची</h2>
+    <p class="muted">यह कैटलॉग सभी लोगों के लिए खुला है। पुस्तक की उपलब्धता की जानकारी यहाँ देखें।</p>
+    <label for="publicLibrarySearch">पुस्तक खोजें / Search books</label>
+    <input id="publicLibrarySearch" type="search" placeholder="पुस्तक का नाम, लेखक, कोड या वर्ग लिखें">
+    <p id="publicLibraryMessage" class="muted" role="status">पुस्तक सूची लोड हो रही है...</p>
+    <div id="publicLibraryList"></div>
+    <div class="row" id="publicLibraryActions"><button type="button" id="publicLibraryPdfBtn">पूरी पुस्तक सूची PDF डाउनलोड करें</button><a class="secondary" href="./">सोसाइटी ऐप पर वापस जाएँ</a></div>
+  </div>
+</section>
 <div id="configWarning" class="card hidden"><b>सेटअप अधूरा है</b><p class="muted">config.js में Supabase Publishable Key भरें। Secret key कभी न डालें।</p></div>
 <section id="verifySection" class="card hidden"><h2>दस्तावेज़ सत्यापन / Document Verification</h2><div id="verifyResult">जाँच हो रही है...</div></section>
 <section id="authSection">
@@ -333,6 +361,14 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
       <div class="row"><button type="button" id="libViewReportBtn" class="secondary">पूरी सूची देखें</button><button type="button" id="libDownloadCsvBtn" class="secondary">Excel / CSV डाउनलोड</button></div>
       <button type="button" id="libDownloadPdfBtn">PDF रिपोर्ट बनाएँ</button>
       <p id="libReportMsg" class="muted" aria-live="polite"></p>
+      <div class="card" id="libraryPublicQrCard" style="margin-top:16px">
+        <h3>सार्वजनिक ऑनलाइन कैटलॉग / Public Catalogue QR</h3>
+        <p class="muted">इस QR को स्कैन करके कोई भी व्यक्ति बिना लॉगिन पुस्तक सूची और कवर फोटो देख सकेगा।</p>
+        <div id="libraryPublicQr" style="display:flex;justify-content:center;min-height:150px;align-items:center"></div>
+        <p style="text-align:center"><a id="libraryPublicUrl" href="?open=library" target="_blank" rel="noopener">सार्वजनिक कैटलॉग खोलें</a></p>
+        <button type="button" class="secondary" id="libraryPrintQrBtn">QR को प्रिंट / PDF करें</button>
+        <p class="muted" id="libraryQrMsg" aria-live="polite"></p>
+      </div>
       <div id="libFullBookList" class="hidden"></div>
     </div>
   </section>
@@ -521,7 +557,60 @@ async function editLedgerEntry(x){
   alert("एंट्री, वास्तविक भुगतान तारीख और लेखा माह सफलतापूर्वक सुधारे गए। पुरानी रसीद संख्या सुरक्षित है।");
   await ledgerLoad();
 }
-async function printLedger(x){if(!x)return;let allocRows=[];if(x.entry_type==="income"){let ar=await sb.from("ledger_entry_allocations").select("accounting_month,amount").eq("ledger_entry_id",x.id).order("accounting_month");if(ar.error){alert("रसीद के महीनेवार विवरण को पढ़ा नहीं जा सका: "+ar.error.message);return;}allocRows=ar.data||[];}let receipt=x.entry_type==="income",number=docNo(x)||"—",verifyUrl=location.origin+location.pathname+"?verify="+encodeURIComponent(number)+"&token="+encodeURIComponent(x.verification_token||""),title=receipt?"प्राप्ति रसीद / PAYMENT RECEIPT":"भुगतान वाउचर / PAYMENT VOUCHER";let w=window.open("","_blank");if(!w){alert("PDF बनाने के लिए पॉप-अप अनुमति दें / Allow pop-ups to create PDF");return}w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>@page{size:A4;margin:16mm}*{box-sizing:border-box}body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;padding:0;color:#17221e;font-size:14px}.wrap{border:2px solid #176b51;padding:22px;max-width:720px;margin:0 auto}h1,h2{text-align:center;margin:6px}h1{font-size:22px}h2{font-size:18px}.society-en{text-align:center;font-size:12px;letter-spacing:.4px}.doc-title{text-align:center;margin:20px 0 8px;color:#176b51}table{width:100%;border-collapse:collapse;margin-top:20px;table-layout:fixed}td{border:1px solid #aaa;padding:10px;vertical-align:top}td:first-child{width:38%;font-weight:600;background:#f4f8f5}.foot{text-align:center;margin-top:24px;color:#176b51;font-weight:bold}.small{text-align:center;color:#555;font-size:11px}.amount{font-size:18px;font-weight:800}.no-print{display:none}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.wrap{break-inside:avoid}}</style></head><body><div class="wrap"><h2>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसायटी फेज-2, नालंदा</h2><p class="society-en">VASTU VIHAR NALANDA RESIDENTIAL WELFARE SOCIETY PHASE-2, NALANDA</p><h1 class="doc-title">${title}</h1><table><tr><td>क्रमांक / No.</td><td><b>${esc(number)}</b></td></tr><tr><td>${receipt?"जिनसे राशि प्राप्त हुई / Received from":"जिन्हें भुगतान किया गया / Paid to"}</td><td>${esc(x.party_name||"—")}</td></tr><tr><td>मकान संख्या / House No.</td><td>${esc(x.house_no||"—")}</td></tr><tr><td>विवरण / Description</td><td>${esc(x.description)}</td></tr>${allocRows.length?`<tr><td>शुल्क के महीने / Accounting months</td><td>${allocRows.map(a=>{let [yy,mm]=a.accounting_month.slice(0,10).split("-").map(Number);let monthName=new Date(yy,mm-1,1).toLocaleDateString("en-US",{month:"long",year:"numeric"});return esc(monthName+" : "+money(a.amount))}).join("<br>")}</td></tr>`:""}<tr><td>राशि / Amount</td><td><b class="amount">${money(x.amount)}</b></td></tr><tr><td>वास्तविक भुगतान दिनांक / Actual Payment Date</td><td>${esc(x.entry_date||"—")}</td></tr><tr><td>भुगतान माध्यम / Payment mode</td><td>${esc(x.payment_mode||"—")}</td></tr></table><div id="qrcode" style="display:flex;justify-content:center;margin:16px"></div><p class="small">QR से दस्तावेज़ सत्यापित करें / Scan to verify</p><p class="foot">यह दस्तावेज़ सिस्टम द्वारा स्वतः जनरेट किया गया है।<br>This document is system-generated and does not require a handwritten signature.</p><p class="small">VV-NRWS PHASE-2 NALANDA</p></div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>window.onload=async()=>{try{if(document.fonts&&document.fonts.ready)await document.fonts.ready; if(window.QRCode&&document.getElementById("qrcode")){new QRCode(document.getElementById("qrcode"),{text:${JSON.stringify(verifyUrl)},width:112,height:112});}}catch(e){document.getElementById("qrcode").innerHTML="<small>QR उपलब्ध नहीं / QR unavailable</small>";}setTimeout(()=>window.print(),800)}<\/script></body></html>`);w.document.close()}
+async function printLedger(x){if(!x)return;let allocRows=[];if(x.entry_type==="income"){let ar=await sb.from("ledger_entry_allocations").select("accounting_month,amount").eq("ledger_entry_id",x.id).order("accounting_month");if(ar.error){alert("रसीद के महीनेवार विवरण को पढ़ा नहीं जा सका: "+ar.error.message);return;}allocRows=ar.data||[];}let receipt=x.entry_type==="income",number=docNo(x)||"—",verifyUrl=location.origin+location.pathname+"?verify="+encodeURIComponent(number)+"&token="+encodeURIComponent(x.verification_token||""),title=receipt?"प्राप्ति रसीद / PAYMENT RECEIPT":"भुगतान वाउचर / PAYMENT VOUCHER";let w=window.open("","_blank");if(!w){alert("PDF बनाने के लिए पॉप-अप अनुमति दें / Allow pop-ups to create PDF");return}w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>@page{size:A4;margin:16mm}*{box-sizing:border-box}body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;padding:0;color:#17221e;font-size:14px}.wrap{border:2px solid #176b51;padding:22px;max-width:720px;margin:0 auto}h1,h2{text-align:center;margin:6px}h1{font-size:22px}h2{font-size:18px}.society-en{text-align:center;font-size:12px;letter-spacing:.4px}.doc-title{text-align:center;margin:20px 0 8px;color:#176b51}table{width:100%;border-collapse:collapse;margin-top:20px;table-layout:fixed}td{border:1px solid #aaa;padding:10px;vertical-align:top}td:first-child{width:38%;font-weight:600;background:#f4f8f5}.foot{text-align:center;margin-top:24px;color:#176b51;font-weight:bold}.small{text-align:center;color:#555;font-size:11px}.amount{font-size:18px;font-weight:800}.no-print{display:none}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.wrap{break-inside:avoid}}</style></head><body><div class="wrap"><h2>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसायटी फेज-2, नालंदा</h2><p class="society-en">VASTU VIHAR NALANDA RESIDENTIAL WELFARE SOCIETY PHASE-2, NALANDA</p><h1 class="doc-title">${title}</h1><table><tr><td>क्रमांक / No.</td><td><b>${esc(number)}</b></td></tr><tr><td>${receipt?"जिनसे राशि प्राप्त हुई / Received from":"जिन्हें भुगतान किया गया / Paid to"}</td><td>${esc(x.party_name||"—")}</td></tr><tr><td>मकान संख्या / House No.</td><td>${esc(x.house_no||"—")}</td></tr><tr><td>विवरण / Description</td><td>${esc(x.description)}</td></tr>${allocRows.length?`<tr><td>शुल्क के महीने / Accounting months</td><td>${allocRows.map(a=>{let [yy,mm]=a.accounting_month.slice(0,10).split("-").map(Number);let monthName=new Date(yy,mm-1,1).toLocaleDateString("en-US",{month:"long",year:"numeric"});return esc(monthName+" : "+money(a.amount))}).join("<br>")}</td></tr>`:""}<tr><td>राशि / Amount</td><td><b class="amount">${money(x.amount)}</b></td></tr><tr><td>वास्तविक भुगतान दिनांक / Actual Payment Date</td><td>${esc(x.entry_date||"—")}</td></tr><tr><td>भुगतान माध्यम / Payment mode</td><td>${esc(x.payment_mode||"—")}</td></tr></table><div id="qrcode" style="display:flex;justify-content:center;margin:16px"></div><p class="small">QR से दस्तावेज़ सत्यापित करें / Scan to verify</p><p class="foot">यह दस्तावेज़ सिस्टम द्वारा स्वतः जनरेट किया गया है।<br>This document is system-generated and does not require a handwritten signature.</p><p class="small">VV-NRWS PHASE-2 NALANDA</p></div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>window.onload=async()=>{try{if(document.fonts&&document.fonts.ready)await document.fonts.ready; if(window.QRCode&&document.getElementById("qrcode")){new QRCode(document.getElementById("qrcode"),{text:${JSON.stringify(verifyUrl)},width:112,height:112});}}catch(e){document.getElementById("qrcode").innerHTML="<small>QR उपलब्ध नहीं / QR unavailable</small>";}setTimeout(()=>window.print(),800)}<\/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+  const $id=id=>document.getElementById(id);
+  const cfg=window.VVNRWS_CONFIG||{};
+  const valid=cfg.url&&cfg.publishableKey&&!String(cfg.publishableKey).includes("PASTE_")&&window.supabase;
+  const publicUrl=window.location.origin+window.location.pathname+"?open=library";
+  const urlLink=$id("libraryPublicUrl"); if(urlLink)urlLink.href=publicUrl;
+  const qrBox=$id("libraryPublicQr");
+  if(qrBox){
+    if(window.QRCode){new QRCode(qrBox,{text:publicUrl,width:180,height:180,correctLevel:QRCode.CorrectLevel.M});}
+    else {$id("libraryQrMsg").textContent="QR लाइब्रेरी लोड नहीं हुई। सार्वजनिक लिंक ऊपर उपलब्ध है।";}
+  }
+  $id("libraryPrintQrBtn")?.addEventListener("click",()=>{
+    const w=window.open("","_blank"); if(!w){$id("libraryQrMsg").textContent="ब्राउज़र ने पॉप-अप रोका। लिंक को कॉपी/शेयर करें।";return;}
+    const qr=qrBox?.innerHTML||"";
+    w.document.write(`<!doctype html><html lang="hi"><meta charset="utf-8"><title>Library Public QR</title><style>body{font-family:Arial,sans-serif;text-align:center;padding:28px;color:#164c35}img{max-width:220px}a{word-break:break-all}</style><h2>VV-NRWS PHASE-2 NALANDA</h2><h3>लघु पुस्तकालय — सार्वजनिक कैटलॉग</h3><div>${qr}</div><p>QR स्कैन करके पूरी पुस्तक सूची देखें</p><p><a href="${publicUrl}">${publicUrl}</a></p><script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></html>`);w.document.close();
+  });
+  const params=new URLSearchParams(window.location.search);
+  if(params.get("open")!=="library")return;
+  document.body.classList.add("public-library-mode");
+  const section=$id("publicLibrarySection"); if(section)section.classList.remove("hidden");
+  ["authSection","pendingSection","appSection","passwordRecoverySection","verifySection","configWarning"].forEach(id=>$id(id)?.classList.add("hidden"));
+  const msg=$id("publicLibraryMessage"),list=$id("publicLibraryList"),search=$id("publicLibrarySearch");
+  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let books=[];
+  function render(){
+    const q=String(search?.value||"").trim().toLocaleLowerCase();
+    const rows=books.filter(b=>[b.book_code,b.title,b.author,b.category].some(v=>String(v||"").toLocaleLowerCase().includes(q)));
+    if(!rows.length){list.innerHTML='<p class="muted">इस खोज से कोई पुस्तक नहीं मिली।</p>';return;}
+    list.innerHTML=rows.map(b=>{
+      const total=Number(b.total_copies)||0,available=Number(b.available_copies)||0,issued=Math.max(0,total-available);
+      const cover=b.cover_image_url?`<img class="public-catalogue-cover" src="${esc(b.cover_image_url)}" alt="${esc(b.title)} का कवर">`:'<div class="public-catalogue-cover" style="display:grid;place-items:center;font-size:32px">📖</div>';
+      return `<article class="public-catalogue-row">${cover}<div class="public-catalogue-info"><b>${esc(b.book_code||"—")} — ${esc(b.title||"—")}</b><div>लेखक: ${esc(b.author||"—")}</div><div>वर्ग: ${esc(b.category||"—")}</div><div>कुल प्रतियाँ: ${total} | उपलब्ध: ${available} | जारी: ${issued}</div>${available>0?`<button type="button" class="public-apply-btn" data-public-apply="${esc(b.book_code||b.title||"")}">सदस्य लॉगिन करके आवेदन करें</button>`:'<span class="muted">अभी उपलब्ध नहीं</span>'}</div></article>`;
+    }).join("");
+  }
+  async function load(){
+    if(!valid){msg.textContent="कैटलॉग नहीं खुल सका: Supabase सेटअप उपलब्ध नहीं है।";return;}
+    try{
+      const client=window.supabase.createClient(cfg.url,cfg.publishableKey);
+      let result=await client.from("library_books").select("book_code,title,author,category,total_copies,available_copies,cover_image_url,is_active").eq("is_active",true).order("book_code");
+      if(result.error&&/cover_image_url|column/i.test(result.error.message||""))result=await client.from("library_books").select("book_code,title,author,category,total_copies,available_copies,is_active").eq("is_active",true).order("book_code");
+      if(result.error)throw result.error;
+      books=result.data||[];msg.textContent=`कुल ${books.length} सक्रिय पुस्तकें`;render();
+    }catch(e){msg.textContent="पुस्तक सूची लोड नहीं हुई: "+(e.message||"डेटाबेस अनुमति जाँचें");}
+  }
+  search?.addEventListener("input",render);
+  list?.addEventListener("click",event=>{const btn=event.target.closest("[data-public-apply]");if(!btn)return;document.body.classList.remove("public-library-mode");$id("publicLibrarySection")?.classList.add("hidden");$id("authSection")?.classList.remove("hidden");$id("loginEmail")?.focus();const note=document.createElement("p");note.className="muted";note.textContent="पुस्तक के लिए आवेदन करने हेतु स्वीकृत सदस्य अपने ईमेल और पासवर्ड से लॉगिन करें। लॉगिन के बाद पुस्तक खोजें और आवेदन करें।";const auth=$id("authSection");if(auth&&!auth.querySelector("[data-public-login-note]")){note.dataset.publicLoginNote="1";auth.prepend(note);}});
+  $id("publicLibraryPdfBtn")?.addEventListener("click",()=>{render();window.print();});
+  load();
+})();
+</script>
+</body></html>`);w.document.close()}
 function allocationRowHtml(month="",amount=""){return `<div class="row allocation-row" style="align-items:end;margin:6px 0"><div style="flex:1"><label>महीना / Month</label><input class="allocation-month" type="month" value="${month}"></div><div style="flex:1"><label>राशि / Amount (₹)</label><input class="allocation-amount" type="number" min="0.01" step="0.01" value="${amount}"></div><button type="button" class="secondary remove-allocation-row">हटाएँ</button></div>`}
 function refreshAllocationTotal(){let total=[...document.querySelectorAll("#allocationRows .allocation-amount")].reduce((a,x)=>a+(Number(x.value)||0),0);$("allocationTotal").textContent="आवंटित कुल: "+money(total);return total}
 function addAllocationRow(month="",amount=""){$("allocationRows").insertAdjacentHTML("beforeend",allocationRowHtml(month,amount));let row=$("allocationRows").lastElementChild,allocationInput=row.querySelector(".allocation-amount");["input","change","keyup"].forEach(evt=>allocationInput.addEventListener(evt,refreshAllocationTotal));row.querySelector(".remove-allocation-row").onclick=()=>{if(document.querySelectorAll(".allocation-row").length<=1)return alert("कम से कम एक महीना आवश्यक है।");row.remove();refreshAllocationTotal()};refreshAllocationTotal()}
