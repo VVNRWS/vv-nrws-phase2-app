@@ -118,30 +118,9 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
  .office-bearers-card .office-bearer-role{font-size:10px}
 }
 
-
-/* Public library catalogue */
-#publicLibrarySection{max-width:720px;margin:12px auto;padding:0 12px}
-#publicLibrarySection .card{margin:12px 0}
-.public-book-card{display:flex;gap:12px;padding:12px 0;border-top:1px solid #e4ebe6}
-.public-book-cover{width:76px;height:104px;flex:0 0 76px;object-fit:cover;border-radius:8px;background:#edf3ee;border:1px solid #dce5df}
-.public-book-cover.empty{display:grid;place-items:center;color:#668071;font-size:28px}
-.public-book-info{min-width:0;flex:1}
-.public-book-info b{color:#155a38}
-.public-book-info .muted{margin-top:4px}
-
+.public-book-cover{width:76px;height:108px;object-fit:cover;border-radius:8px;border:1px solid #d9e4dc;background:#f2f5f2;display:inline-block;vertical-align:middle;margin:6px 0}
 </style></head><body>
 <header><h1>VV-NRWS PHASE-2 NALANDA</h1><p>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसाइटी फेज-2 नालंदा</p></header><main>
-<section id="publicLibrarySection" class="hidden" aria-label="सार्वजनिक पुस्तक सूची">
-  <div class="card">
-    <h2>📚 लघु पुस्तकालय — सार्वजनिक पुस्तक सूची</h2>
-    <p class="muted">यह सूची सभी लोगों के लिए उपलब्ध है। पुस्तक जारी कराने के लिए स्वीकृत सदस्य लॉगिन करें।</p>
-    <label for="publicLibrarySearch">पुस्तक खोजें / Search books</label>
-    <input id="publicLibrarySearch" type="search" placeholder="पुस्तक का नाम, लेखक, कोड या वर्ग लिखें">
-    <div id="publicLibraryMessage" class="muted" role="status">पुस्तक सूची लोड हो रही है...</div>
-    <div id="publicLibraryList"></div>
-    <button id="publicLibraryLoginBtn" type="button" class="secondary">सदस्य लॉगिन / Member Login</button>
-  </div>
-</section>
 <div id="configWarning" class="card hidden"><b>सेटअप अधूरा है</b><p class="muted">config.js में Supabase Publishable Key भरें। Secret key कभी न डालें।</p></div>
 <section id="verifySection" class="card hidden"><h2>दस्तावेज़ सत्यापन / Document Verification</h2><div id="verifyResult">जाँच हो रही है...</div></section>
 <section id="authSection">
@@ -322,6 +301,8 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
     <label>लेखक</label><input id="libBookAuthor" maxlength="160" placeholder="लेखक का नाम">
     <label>वर्ग / Category</label><input id="libBookCategory" maxlength="100" placeholder="जैसे साहित्य, इतिहास">
     <label>कुल प्रतियाँ *</label><input id="libBookCopies" type="number" min="1" max="500" value="1">
+    <label>पुस्तक का कवर फोटो (वैकल्पिक)</label><input id="libBookCoverFile" type="file" accept="image/jpeg,image/png,image/webp">
+    <p class="muted">JPG, PNG या WEBP फोटो चुनें। अधिकतम आकार 5 MB। बाद में भी कवर फोटो बदला जा सकता है।</p>
     <button type="button" id="libAddBookBtn">पुस्तक जोड़ें</button>
     <p id="libAdminMsg" class="error" aria-live="polite"></p>
     <h3>पुस्तक अनुरोध / Member Requests</h3>
@@ -689,13 +670,14 @@ async function libraryLoad(){
 async function libraryBooksLoad(){
   const box=$("libBookList"); if(!box)return;
   box.textContent="पुस्तकें लोड हो रही हैं...";
-  const {data,error}=await sb.from("library_books").select("id,book_code,title,author,category,total_copies,available_copies,is_active").eq("is_active",true).order("book_code");
+  const {data,error}=await sb.from("library_books").select("id,book_code,title,author,category,total_copies,available_copies,is_active,cover_image_url").eq("is_active",true).order("book_code");
   if(error){box.textContent="पुस्तक सूची नहीं खुली: "+error.message;return}
   const q=($("libSearch")?.value||"").trim().toLowerCase();
   const rows=(data||[]).filter(b=>[b.book_code,b.title,b.author,b.category].some(v=>String(v||"").toLowerCase().includes(q)));
-  box.innerHTML=rows.length?rows.map(b=>`<div class="item"><b>${esc(b.book_code)} — ${esc(b.title)}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>उपलब्ध प्रतियाँ: ${Number(b.available_copies)||0} / ${Number(b.total_copies)||0}<br><button type="button" data-lib-request="${esc(b.id)}" ${Number(b.available_copies)<1?"disabled":""}>पुस्तक लेने का आवेदन करें</button>${isLibraryAdmin()?` <button type="button" class="secondary" data-lib-deactivate="${esc(b.id)}">हटाएँ</button>`:""}</div>`).join(""):"कोई पुस्तक उपलब्ध नहीं है।";
+  box.innerHTML=rows.length?rows.map(b=>`<div class="item">${b.cover_image_url?`<img class="public-book-cover" src="${esc(b.cover_image_url)}" alt="${esc(b.title)} का कवर" loading="lazy">`:`<div class="public-book-cover" style="display:grid;place-items:center;font-size:30px">📘</div>`}<br><b>${esc(b.book_code)} — ${esc(b.title)}</b><br>लेखक: ${esc(b.author||"—")}<br>वर्ग: ${esc(b.category||"—")}<br>उपलब्ध प्रतियाँ: ${Number(b.available_copies)||0} / ${Number(b.total_copies)||0}<br><button type="button" data-lib-request="${esc(b.id)}" ${Number(b.available_copies)<1?"disabled":""}>पुस्तक लेने का आवेदन करें</button>${isLibraryAdmin()?` <button type="button" class="secondary" data-lib-cover="${esc(b.id)}">कवर फोटो बदलें</button> <button type="button" class="secondary" data-lib-deactivate="${esc(b.id)}">हटाएँ</button>`:""}</div>`).join(""):"कोई पुस्तक उपलब्ध नहीं है।";
   box.querySelectorAll("[data-lib-request]").forEach(btn=>btn.onclick=()=>libraryRequest(btn.dataset.libRequest));
   box.querySelectorAll("[data-lib-deactivate]").forEach(btn=>btn.onclick=()=>libraryDeactivate(btn.dataset.libDeactivate));
+  box.querySelectorAll("[data-lib-cover]").forEach(btn=>btn.onclick=()=>libraryUpdateCover(btn.dataset.libCover));
 }
 async function libraryRequest(bookId){
   if(!sb||profile?.status!=="approved")return;
@@ -750,14 +732,47 @@ async function libraryDeactivate(id){
   const {error}=await sb.from("library_books").update({is_active:false}).eq("id",id);
   if(error){alert(error.message);return} await libraryBooksLoad();
 }
+const LIBRARY_COVER_BUCKET="library-covers",LIBRARY_COVER_MAX_SIZE=5*1024*1024;
+function libraryCoverFileValid(file){
+  if(!file)return "";
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type))return "कृपया JPG, PNG या WEBP फोटो चुनें।";
+  if(file.size>LIBRARY_COVER_MAX_SIZE)return "फोटो का आकार 5 MB से कम रखें।";
+  return "";
+}
+async function libraryUploadCover(file){
+  if(!file)return null;
+  const userResult=await sb.auth.getUser(),user=userResult.data?.user;
+  if(userResult.error||!user)throw new Error("लॉगिन सत्र उपलब्ध नहीं है। कृपया दोबारा लॉगिन करें।");
+  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+  const path=`${user.id}/${Date.now()}_${crypto.randomUUID()}.${ext}`;
+  const up=await sb.storage.from(LIBRARY_COVER_BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+  if(up.error)throw up.error;
+  return sb.storage.from(LIBRARY_COVER_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+async function libraryUpdateCover(id){
+  if(!isLibraryAdmin())return;
+  const picker=document.createElement("input");picker.type="file";picker.accept="image/jpeg,image/png,image/webp";
+  picker.onchange=async()=>{
+    const file=picker.files?.[0];if(!file)return;
+    const invalid=libraryCoverFileValid(file);if(invalid){alert(invalid);return}
+    try{const url=await libraryUploadCover(file);const {error}=await sb.from("library_books").update({cover_image_url:url}).eq("id",id);if(error)throw error;await libraryBooksLoad();alert("पुस्तक का कवर फोटो अपडेट हो गया।");}
+    catch(e){alert("कवर फोटो सेव नहीं हुआ: "+(e.message||e));}
+  };picker.click();
+}
 async function libraryAddBook(){
   if(!isLibraryAdmin())return;
-  const title=$("libBookTitle").value.trim(),copies=Number($("libBookCopies").value);
+  const title=$("libBookTitle").value.trim(),copies=Number($("libBookCopies").value),coverFile=$("libBookCoverFile").files?.[0]||null;
   if(!title||!Number.isInteger(copies)||copies<1){say("libAdminMsg","पुस्तक का नाम और कुल प्रतियाँ सही भरें।");return}
-  const {error}=await sb.from("library_books").insert({title,author:$("libBookAuthor").value.trim()||null,category:$("libBookCategory").value.trim()||null,total_copies:copies,available_copies:copies});
-  if(error){say("libAdminMsg","पुस्तक सेव नहीं हुई: "+error.message);return}
-  $("libBookTitle").value="";$("libBookAuthor").value="";$("libBookCategory").value="";$("libBookCopies").value="1";
-  say("libAdminMsg","पुस्तक सफलतापूर्वक जोड़ दी गई।","success");await libraryBooksLoad();
+  const invalid=libraryCoverFileValid(coverFile);if(invalid){say("libAdminMsg",invalid);return}
+  const addButton=$("libAddBookBtn");addButton.disabled=true;addButton.textContent="पुस्तक सेव हो रही है...";
+  try{
+    const coverUrl=coverFile?await libraryUploadCover(coverFile):null;
+    const {error}=await sb.from("library_books").insert({title,author:$("libBookAuthor").value.trim()||null,category:$("libBookCategory").value.trim()||null,total_copies:copies,available_copies:copies,cover_image_url:coverUrl});
+    if(error)throw error;
+    $("libBookTitle").value="";$("libBookAuthor").value="";$("libBookCategory").value="";$("libBookCopies").value="1";$("libBookCoverFile").value="";
+    say("libAdminMsg","पुस्तक और उसका कवर फोटो सफलतापूर्वक जोड़ दिया गया।","success");await libraryBooksLoad();
+  }catch(e){say("libAdminMsg","पुस्तक सेव नहीं हुई: "+(e.message||e));}
+  finally{addButton.disabled=false;addButton.textContent="पुस्तक जोड़ें";}
 }
 $("libAddBookBtn")?.addEventListener("click",libraryAddBook);
 $("libRefreshBtn")?.addEventListener("click",libraryBooksLoad);
@@ -1064,89 +1079,4 @@ async function verifyDocumentFromUrl(){let params=new URLSearchParams(location.s
     finally{btn.disabled=false;btn.textContent="लॉगिन करें / Login";}
   };
 })();
-</script>
-<script>
-(function(){
-  "use strict";
-  const params = new URLSearchParams(window.location.search);
-  if (params.get("open") !== "library") return;
-
-  const panel = document.getElementById("publicLibrarySection");
-  const auth = document.getElementById("authSection");
-  const pending = document.getElementById("pendingSection");
-  const app = document.getElementById("appSection");
-  const recovery = document.getElementById("passwordRecoverySection");
-  const verify = document.getElementById("verifySection");
-  [auth,pending,app,recovery,verify].forEach(el => { if(el) el.classList.add("hidden"); });
-  if (panel) panel.classList.remove("hidden");
-
-  const message = document.getElementById("publicLibraryMessage");
-  const list = document.getElementById("publicLibraryList");
-  const search = document.getElementById("publicLibrarySearch");
-  const loginBtn = document.getElementById("publicLibraryLoginBtn");
-  const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[ch]));
-
-  if(loginBtn) loginBtn.addEventListener("click", () => {
-    if(panel) panel.classList.add("hidden");
-    if(auth) auth.classList.remove("hidden");
-    window.scrollTo({top:0,behavior:"smooth"});
-  });
-
-  let books = [];
-  function render(){
-    const q = String(search?.value || "").trim().toLocaleLowerCase();
-    const rows = books.filter(book =>
-      [book.book_code,book.title,book.author,book.category]
-        .some(value => String(value || "").toLocaleLowerCase().includes(q))
-    );
-    if(!rows.length){
-      list.innerHTML = '<p class="muted">इस खोज से कोई पुस्तक नहीं मिली।</p>';
-      return;
-    }
-    list.innerHTML = rows.map(book => {
-      const cover = book.cover_image_url
-        ? `<img class="public-book-cover" src="${esc(book.cover_image_url)}" alt="पुस्तक का आवरण" loading="lazy" onerror="this.style.display='none'">`
-        : '<div class="public-book-cover empty" aria-hidden="true">📖</div>';
-      return `<article class="public-book-card">${cover}<div class="public-book-info">
-        <b>${esc(book.book_code || "—")} — ${esc(book.title || "शीर्षक उपलब्ध नहीं")}</b>
-        <div class="muted">लेखक: ${esc(book.author || "—")}</div>
-        <div class="muted">वर्ग: ${esc(book.category || "—")}</div>
-        <div class="muted">उपलब्ध प्रतियाँ: ${Number(book.available_copies)||0} / ${Number(book.total_copies)||0}</div>
-      </div></article>`;
-    }).join("");
-  }
-
-  async function loadCatalogue(){
-    const cfg = window.VVNRWS_CONFIG || {};
-    const valid = cfg.url && cfg.publishableKey && !String(cfg.publishableKey).includes("PASTE_");
-    if(!valid || !window.supabase){
-      message.textContent = "पुस्तक सूची उपलब्ध नहीं है: ऐप का Supabase सेटअप जाँचें।";
-      return;
-    }
-    try{
-      const client = window.supabase.createClient(cfg.url,cfg.publishableKey);
-      let result = await client.from("library_books")
-        .select("book_code,title,author,category,total_copies,available_copies,cover_image_url")
-        .eq("is_active",true).order("book_code");
-      if(result.error && /cover_image_url|column/i.test(result.error.message || "")){
-        result = await client.from("library_books")
-          .select("book_code,title,author,category,total_copies,available_copies")
-          .eq("is_active",true).order("book_code");
-      }
-      if(result.error) throw result.error;
-      books = result.data || [];
-      message.textContent = books.length
-        ? `कुल ${books.length} सक्रिय पुस्तकें`
-        : "अभी सार्वजनिक सूची में कोई सक्रिय पुस्तक उपलब्ध नहीं है।";
-      render();
-    }catch(error){
-      message.textContent = "पुस्तक सूची नहीं खुल सकी: " + (error.message || "कृपया बाद में प्रयास करें।");
-    }
-  }
-  if(search) search.addEventListener("input",render);
-  loadCatalogue();
-})();
-</script>
-</body></html>
+</script></body></html>
