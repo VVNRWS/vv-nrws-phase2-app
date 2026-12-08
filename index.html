@@ -118,8 +118,30 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
  .office-bearers-card .office-bearer-role{font-size:10px}
 }
 
+
+/* Public library catalogue */
+#publicLibrarySection{max-width:720px;margin:12px auto;padding:0 12px}
+#publicLibrarySection .card{margin:12px 0}
+.public-book-card{display:flex;gap:12px;padding:12px 0;border-top:1px solid #e4ebe6}
+.public-book-cover{width:76px;height:104px;flex:0 0 76px;object-fit:cover;border-radius:8px;background:#edf3ee;border:1px solid #dce5df}
+.public-book-cover.empty{display:grid;place-items:center;color:#668071;font-size:28px}
+.public-book-info{min-width:0;flex:1}
+.public-book-info b{color:#155a38}
+.public-book-info .muted{margin-top:4px}
+
 </style></head><body>
 <header><h1>VV-NRWS PHASE-2 NALANDA</h1><p>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसाइटी फेज-2 नालंदा</p></header><main>
+<section id="publicLibrarySection" class="hidden" aria-label="सार्वजनिक पुस्तक सूची">
+  <div class="card">
+    <h2>📚 लघु पुस्तकालय — सार्वजनिक पुस्तक सूची</h2>
+    <p class="muted">यह सूची सभी लोगों के लिए उपलब्ध है। पुस्तक जारी कराने के लिए स्वीकृत सदस्य लॉगिन करें।</p>
+    <label for="publicLibrarySearch">पुस्तक खोजें / Search books</label>
+    <input id="publicLibrarySearch" type="search" placeholder="पुस्तक का नाम, लेखक, कोड या वर्ग लिखें">
+    <div id="publicLibraryMessage" class="muted" role="status">पुस्तक सूची लोड हो रही है...</div>
+    <div id="publicLibraryList"></div>
+    <button id="publicLibraryLoginBtn" type="button" class="secondary">सदस्य लॉगिन / Member Login</button>
+  </div>
+</section>
 <div id="configWarning" class="card hidden"><b>सेटअप अधूरा है</b><p class="muted">config.js में Supabase Publishable Key भरें। Secret key कभी न डालें।</p></div>
 <section id="verifySection" class="card hidden"><h2>दस्तावेज़ सत्यापन / Document Verification</h2><div id="verifyResult">जाँच हो रही है...</div></section>
 <section id="authSection">
@@ -1042,4 +1064,89 @@ async function verifyDocumentFromUrl(){let params=new URLSearchParams(location.s
     finally{btn.disabled=false;btn.textContent="लॉगिन करें / Login";}
   };
 })();
-</script></body></html>
+</script>
+<script>
+(function(){
+  "use strict";
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("open") !== "library") return;
+
+  const panel = document.getElementById("publicLibrarySection");
+  const auth = document.getElementById("authSection");
+  const pending = document.getElementById("pendingSection");
+  const app = document.getElementById("appSection");
+  const recovery = document.getElementById("passwordRecoverySection");
+  const verify = document.getElementById("verifySection");
+  [auth,pending,app,recovery,verify].forEach(el => { if(el) el.classList.add("hidden"); });
+  if (panel) panel.classList.remove("hidden");
+
+  const message = document.getElementById("publicLibraryMessage");
+  const list = document.getElementById("publicLibraryList");
+  const search = document.getElementById("publicLibrarySearch");
+  const loginBtn = document.getElementById("publicLibraryLoginBtn");
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+
+  if(loginBtn) loginBtn.addEventListener("click", () => {
+    if(panel) panel.classList.add("hidden");
+    if(auth) auth.classList.remove("hidden");
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+
+  let books = [];
+  function render(){
+    const q = String(search?.value || "").trim().toLocaleLowerCase();
+    const rows = books.filter(book =>
+      [book.book_code,book.title,book.author,book.category]
+        .some(value => String(value || "").toLocaleLowerCase().includes(q))
+    );
+    if(!rows.length){
+      list.innerHTML = '<p class="muted">इस खोज से कोई पुस्तक नहीं मिली।</p>';
+      return;
+    }
+    list.innerHTML = rows.map(book => {
+      const cover = book.cover_image_url
+        ? `<img class="public-book-cover" src="${esc(book.cover_image_url)}" alt="पुस्तक का आवरण" loading="lazy" onerror="this.style.display='none'">`
+        : '<div class="public-book-cover empty" aria-hidden="true">📖</div>';
+      return `<article class="public-book-card">${cover}<div class="public-book-info">
+        <b>${esc(book.book_code || "—")} — ${esc(book.title || "शीर्षक उपलब्ध नहीं")}</b>
+        <div class="muted">लेखक: ${esc(book.author || "—")}</div>
+        <div class="muted">वर्ग: ${esc(book.category || "—")}</div>
+        <div class="muted">उपलब्ध प्रतियाँ: ${Number(book.available_copies)||0} / ${Number(book.total_copies)||0}</div>
+      </div></article>`;
+    }).join("");
+  }
+
+  async function loadCatalogue(){
+    const cfg = window.VVNRWS_CONFIG || {};
+    const valid = cfg.url && cfg.publishableKey && !String(cfg.publishableKey).includes("PASTE_");
+    if(!valid || !window.supabase){
+      message.textContent = "पुस्तक सूची उपलब्ध नहीं है: ऐप का Supabase सेटअप जाँचें।";
+      return;
+    }
+    try{
+      const client = window.supabase.createClient(cfg.url,cfg.publishableKey);
+      let result = await client.from("library_books")
+        .select("book_code,title,author,category,total_copies,available_copies,cover_image_url")
+        .eq("is_active",true).order("book_code");
+      if(result.error && /cover_image_url|column/i.test(result.error.message || "")){
+        result = await client.from("library_books")
+          .select("book_code,title,author,category,total_copies,available_copies")
+          .eq("is_active",true).order("book_code");
+      }
+      if(result.error) throw result.error;
+      books = result.data || [];
+      message.textContent = books.length
+        ? `कुल ${books.length} सक्रिय पुस्तकें`
+        : "अभी सार्वजनिक सूची में कोई सक्रिय पुस्तक उपलब्ध नहीं है।";
+      render();
+    }catch(error){
+      message.textContent = "पुस्तक सूची नहीं खुल सकी: " + (error.message || "कृपया बाद में प्रयास करें।");
+    }
+  }
+  if(search) search.addEventListener("input",render);
+  loadCatalogue();
+})();
+</script>
+</body></html>
