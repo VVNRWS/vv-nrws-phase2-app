@@ -718,8 +718,13 @@ function initLibraryPublicQr(){
   if(label)label.textContent=url;
   if(host){
     host.innerHTML="";
-    if(window.QRCode){new QRCode(host,{text:url,width:190,height:190,colorDark:"#123b32",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});}
-    else host.textContent="QR सुविधा लोड नहीं हुई।";
+    const qr=document.createElement("img");
+    qr.alt="सार्वजनिक पुस्तक कैटलॉग QR कोड";
+    qr.width=190; qr.height=190;
+    qr.style.cssText="width:190px;height:190px;object-fit:contain;background:#fff;border:8px solid #fff;border-radius:8px";
+    qr.src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&margin=8&data="+encodeURIComponent(url);
+    qr.onerror=()=>{host.textContent="QR कोड अभी नहीं बन पाया। नीचे दिया गया लिंक कॉपी करके साझा करें।";};
+    host.appendChild(qr);
   }
   $("libraryCopyPublicUrl")?.addEventListener("click",async()=>{
     try{await navigator.clipboard.writeText(url);alert("सार्वजनिक कैटलॉग लिंक कॉपी हो गया।");}
