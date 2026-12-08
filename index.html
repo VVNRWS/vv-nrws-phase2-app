@@ -303,23 +303,20 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
 <div id="libraryTab" class="card hidden">
   <h2>लघु पुस्तकालय / Community Library</h2>
   <p class="muted">नीचे दिए गए टैब को दबाकर संबंधित जानकारी खोलें।</p>
+  <h3>पुस्तकालय की स्थिति</h3>
+  <div class="lib-dashboard" aria-label="पुस्तकालय की स्थिति">
+    <div class="lib-stat"><small>कुल पुस्तकें (शीर्षक)</small><b id="libStatTitles">—</b></div>
+    <div class="lib-stat"><small>कुल प्रतियाँ</small><b id="libStatCopies">—</b></div>
+    <div class="lib-stat"><small>जारी प्रतियाँ</small><b id="libStatIssued">—</b></div>
+    <div class="lib-stat"><small>उपलब्ध प्रतियाँ</small><b id="libStatAvailable">—</b></div>
+  </div>
   <div class="lib-section-tabs" role="tablist" aria-label="पुस्तकालय के विभाग">
-    <button type="button" class="lib-section-tab active" data-lib-panel="dashboard" role="tab" aria-selected="true">डैशबोर्ड</button>
-    <button type="button" class="lib-section-tab" data-lib-panel="search" role="tab" aria-selected="false">पुस्तक खोजें</button>
+    <button type="button" class="lib-section-tab active" data-lib-panel="search" role="tab" aria-selected="true">पुस्तक खोजें</button>
     <button type="button" class="lib-section-tab" data-lib-panel="myrequests" role="tab" aria-selected="false">मेरे आवेदन</button>
     <button type="button" class="lib-section-tab" data-lib-panel="report" role="tab" aria-selected="false">रिपोर्ट / PDF</button>
     <button type="button" id="libAdminTabButton" class="lib-section-tab hidden" data-lib-panel="admin" role="tab" aria-selected="false">प्रबंधन</button>
   </div>
-  <section id="libPanelDashboard" class="lib-section-panel" role="tabpanel">
-    <h3>पुस्तकालय की स्थिति</h3>
-    <div class="lib-dashboard" aria-label="पुस्तकालय की स्थिति">
-      <div class="lib-stat"><small>कुल पुस्तकें (शीर्षक)</small><b id="libStatTitles">—</b></div>
-      <div class="lib-stat"><small>कुल प्रतियाँ</small><b id="libStatCopies">—</b></div>
-      <div class="lib-stat"><small>जारी प्रतियाँ</small><b id="libStatIssued">—</b></div>
-      <div class="lib-stat"><small>उपलब्ध प्रतियाँ</small><b id="libStatAvailable">—</b></div>
-    </div>
-  </section>
-  <section id="libPanelSearch" class="lib-section-panel hidden" role="tabpanel">
+  <section id="libPanelSearch" class="lib-section-panel" role="tabpanel">
     <h3>उपलब्ध पुस्तकें / Books</h3>
     <input id="libSearch" placeholder="पुस्तक, लेखक या बुक कोड से खोजें">
     <button type="button" class="secondary" id="libRefreshBtn">पुस्तक सूची रिफ्रेश करें</button>
@@ -939,22 +936,12 @@ async function libraryDeactivate(id){
   const {error}=await sb.from("library_books").update({is_active:false}).eq("id",id);
   if(error){alert(error.message);return} await libraryBooksLoad();
 }
-async function libraryAddBook(){
-  if(!isLibraryAdmin())return;
-  const title=$("libBookTitle").value.trim(),copies=Number($("libBookCopies").value);
-  if(!title||!Number.isInteger(copies)||copies<1){say("libAdminMsg","पुस्तक का नाम और कुल प्रतियाँ सही भरें।");return}
-  const {error}=await sb.from("library_books").insert({title,author:$("libBookAuthor").value.trim()||null,category:$("libBookCategory").value.trim()||null,total_copies:copies,available_copies:copies});
-  if(error){say("libAdminMsg","पुस्तक सेव नहीं हुई: "+error.message);return}
-  $("libBookTitle").value="";$("libBookAuthor").value="";$("libBookCategory").value="";$("libBookCopies").value="1";
-  say("libAdminMsg","पुस्तक सफलतापूर्वक जोड़ दी गई।","success");await libraryBooksLoad();
-}
-$("libAddBookBtn")?.addEventListener("click",libraryAddBook);
 $("libRefreshBtn")?.addEventListener("click",libraryBooksLoad);
 $("libRefreshRequestsBtn")?.addEventListener("click",libraryAdminRequestsLoad);
 $("libSearch")?.addEventListener("input",libraryBooksLoad);
 function setLibraryPanel(name){
-  const names=["dashboard","search","myrequests","report","admin"];
-  if(name==="admin"&&!isLibraryAdmin())name="dashboard";
+  const names=["search","myrequests","report","admin"];
+  if(name==="admin"&&!isLibraryAdmin())name="search";
   names.forEach(key=>{
     const panel=$("libPanel"+key.charAt(0).toUpperCase()+key.slice(1));
     const tab=document.querySelector('[data-lib-panel="'+key+'"]');
