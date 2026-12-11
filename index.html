@@ -616,7 +616,12 @@ $("annualReportBtn").onclick=async()=>{
     <section class="summary"><strong>कुल वार्षिक आय: ${money(totalIncome)}</strong>
     <strong>कुल वार्षिक व्यय: ${money(totalExpense)}</strong>
     <strong>आय - व्यय / Net Balance: ${money(totalIncome-totalExpense)}</strong></section>
-    <script>window.onload=()=>setTimeout(()=>window.print(),350)<\\/script>
+    <div class="print-actions" style="text-align:center;margin:18px 0">
+      <button type="button" onclick="window.print()" style="padding:12px 24px;font-size:16px;border:0;border-radius:8px;background:#176b51;color:#fff;cursor:pointer">
+        प्रिंट करें / Print / Save as PDF
+      </button>
+    </div>
+    <style>@media print{.print-actions{display:none!important}}</style>
   </body></html>`);
   w.document.close();
 };
