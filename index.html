@@ -567,6 +567,10 @@ $("annualReportBtn").onclick=async()=>{
   const months=[];
   for(let m=4;m<=12;m++)months.push(`${yr}-${String(m).padStart(2,"0")}`);
   for(let m=1;m<=3;m++)months.push(`${yr+1}-${String(m).padStart(2,"0")}`);
+  // Open the print window immediately within the button click so mobile browsers do not block it.
+  let w=window.open("","_blank");
+  if(!w)return alert("पॉप-अप अनुमति दें / Allow pop-ups");
+  w.document.write("<html><head><meta charset='utf-8'><title>Annual Cashbook</title></head><body style='font-family:system-ui;padding:24px'>वार्षिक रिपोर्ट तैयार हो रही है... / Preparing annual report...</body></html>");
   let results;
   try{
     results=await Promise.all(months.map(async ym=>{
@@ -578,7 +582,7 @@ $("annualReportBtn").onclick=async()=>{
         bankExpense:Number(d.bank_expense||0),totalExpense:Number(d.total_expense||0),
         net:Number(d.total_income||0)-Number(d.total_expense||0)};
     }));
-  }catch(e){return alert("मासिक विवरण नहीं बन पाया: "+e.message);}
+  }catch(e){w.close();return alert("मासिक विवरण नहीं बन पाया: "+e.message);}
   const sum=k=>results.reduce((a,x)=>a+x[k],0);
   const totalIncome=sum("totalIncome"),totalExpense=sum("totalExpense");
   const monthRows=results.map(x=>`<tr>
@@ -587,8 +591,7 @@ $("annualReportBtn").onclick=async()=>{
     <td class="num">${money(x.cashExpense)}</td><td class="num">${money(x.bankExpense)}</td>
     <td class="num">${money(x.totalExpense)}</td><td class="num">${money(x.net)}</td>
   </tr>`).join("");
-  let w=window.open("","_blank");
-  if(!w)return alert("पॉप-अप अनुमति दें");
+  w.document.open();
   w.document.write(`<html><head><meta charset="utf-8"><title>Annual Cashbook</title><style>
     @page{size:A4 landscape;margin:12mm}
     body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;color:#17221e}
