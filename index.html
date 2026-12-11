@@ -554,7 +554,26 @@ function syncSingleAllocationFromReceiptAmount(){let rows=[...document.querySele
 $("ledgerType").addEventListener("change",()=>{$("incomeAllocationsPanel").classList.toggle("hidden",$("ledgerType").value!=="income")});
 addAllocationRow(new Date().toISOString().slice(0,7),"");
 $("ledgerSaveBtn").onclick=async()=>{let entry_type=$("ledgerType").value,member_id=$("ledgerMember").value||null,property_id=$("ledgerProperty").value||null,receipt_category=entry_type==="income"?($("receiptCategory").value||null):null,party_name=$("ledgerParty").value.trim(),house_no=$("ledgerHouse").value.trim(),description=$("ledgerDescription").value.trim(),category=$("ledgerCategory").value.trim(),account_type=$("ledgerAccount").value,amount=Number($("ledgerAmount").value),entry_date=$("ledgerDate").value||new Date().toISOString().slice(0,10),payment_mode=$("ledgerPaymentMode").value;if(!party_name||!description||!Number.isFinite(amount)||amount<=0)return say("ledgerMsg","नाम, विवरण और सही राशि भरें / Enter name, description and valid amount.");if(entry_type==="income"&&(!property_id||!receipt_category))return say("ledgerMsg","आय के लिए मकान/फ्लैट और प्राप्ति का प्रकार चुनना आवश्यक है।");let u=await sb.auth.getUser();if(entry_type==="income"){syncSingleAllocationFromReceiptAmount();let allocations=[...document.querySelectorAll("#allocationRows .allocation-row")].map(row=>({accounting_month:row.querySelector(".allocation-month").value+"-01",amount:Number(row.querySelector(".allocation-amount").value)}));if(allocations.some(a=>!a.accounting_month.match(/^\d{4}-\d{2}-01$/)||!Number.isFinite(a.amount)||a.amount<=0))return say("ledgerMsg","हर महीने के लिए सही महीना और सकारात्मक राशि भरें।");let allocated=allocations.reduce((a,x)=>a+x.amount,0);if(Math.round(allocated*100)!==Math.round(amount*100))return say("ledgerMsg","महीनों की कुल राशि और रसीद की राशि बराबर होनी चाहिए।");let r=await sb.rpc("create_income_receipt_with_allocations",{p_member_id:member_id,p_property_id:property_id,p_receipt_category:receipt_category,p_party_name:party_name,p_house_no:house_no||null,p_description:description,p_category:category||null,p_amount:amount,p_entry_date:entry_date,p_payment_mode:payment_mode,p_account_type:account_type,p_allocations:allocations});if(r.error)return say("ledgerMsg",r.error.message);let row=Array.isArray(r.data)?r.data[0]:r.data;say("ledgerMsg","रसीद और महीनेवार आवंटन सेव हो गए / Receipt and allocations saved.","success");["ledgerParty","ledgerHouse","ledgerDescription","ledgerAmount","ledgerCategory"].forEach(id=>$(id).value="");$("ledgerProperty").value="";$("ledgerMember").value="";$("receiptCategory").value="";$("allocationRows").innerHTML="";addAllocationRow(new Date().toISOString().slice(0,7),"");await ledgerLoad();if(row)printLedger(row)}else{let r=await sb.from("ledger_entries").insert({entry_type,member_id,property_id,receipt_category:null,party_name,house_no:house_no||null,description,category:category||null,amount,entry_date,payment_mode,account_type,created_by:u.data.user.id}).select("*").single();if(r.error)return say("ledgerMsg",r.error.message);say("ledgerMsg","प्रविष्टि सेव हो गई / Entry saved.","success");["ledgerParty","ledgerHouse","ledgerDescription","ledgerAmount","ledgerCategory"].forEach(id=>$(id).value="");$("ledgerProperty").value="";$("ledgerMember").value="";await ledgerLoad();printLedger(r.data)}};
-$("monthlyReportBtn").onclick=async()=>{if(!["president","secretary","treasurer"].includes(profile?.role))return alert("यह रिपोर्ट केवल अधिकृत पदाधिकारियों के लिए है।");let month=$("reportMonth").value;if(!month)return alert("माह चुनें / Select a month");let rr=await sb.rpc("ledger_monthly_report",{p_month:month+"-01"});if(rr.error)return alert(rr.error.message);let d=rr.data||{},rows=d.entries||[],body=rows.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.payment_date||x.date)}</td><td>${esc(x.document_no||"—")}</td><td>${esc(x.entry_type)}</td><td>${esc(x.party_name||"")}</td><td>${esc(x.description||"")}</td><td>${esc(x.account_type||"")}</td><td>${money(x.amount)}</td></tr>`).join("");let w=window.open("","_blank");if(!w)return alert("पॉप-अप अनुमति दें / Allow pop-ups");w.document.write(`<html><head><meta charset="utf-8"><title>Monthly Cashbook</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;padding:0;color:#17221e}h2,h3{text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:7px;font-size:11px}.tot{margin:10px 0;font-weight:bold}thead{display:table-header-group}tr{break-inside:avoid}</style></head><body><h2>VV-NRWS PHASE-2 NALANDA</h2><h3>मासिक आय-व्यय विवरण / Monthly Cashbook: ${esc(month)}</h3><p class="tot">Opening Cash: ${money(d.cash_opening)} | Opening Bank: ${money(d.bank_opening)}</p><p class="tot">Cash Income (Accounting): ${money(d.cash_income)} | Cash Received (Payment Date): ${money(d.cash_received)} | Cash Expense: ${money(d.cash_expense)} | Cash Closing: ${money(d.cash_closing)}</p><p class="tot">Bank Income (Accounting): ${money(d.bank_income)} | Bank Received (Payment Date): ${money(d.bank_received)} | Bank Expense: ${money(d.bank_expense)} | Bank Closing: ${money(d.bank_closing)}</p><p class="tot">Total Income: ${money(d.total_income)} | Total Expense: ${money(d.total_expense)}</p><table><tr><th>लेखा माह/तारीख</th><th>वास्तविक भुगतान तारीख</th><th>No.</th><th>Type</th><th>Party</th><th>Details</th><th>Account</th><th>Amount</th></tr>${body}</table><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>`);w.document.close()};
+$("monthlyReportBtn").onclick=async()=>{
+ if(!["president","secretary","treasurer"].includes(profile?.role))return alert("यह रिपोर्ट केवल अधिकृत पदाधिकारियों के लिए है।");
+ let month=$("reportMonth").value;if(!month)return alert("माह चुनें / Select a month");
+ let rr=await sb.rpc("ledger_monthly_report",{p_month:month+"-01"});if(rr.error)return alert(rr.error.message);
+ let d=rr.data||{},rows=d.entries||[];
+ const isIncome=x=>String(x.entry_type||"").toLowerCase()==="income";
+ const isExpense=x=>String(x.entry_type||"").toLowerCase()==="expense";
+ const renderRows=list=>list.length?list.map(x=>`<tr><td>${esc(x.date||"")}</td><td>${esc(x.payment_date||x.date||"")}</td><td>${esc(x.document_no||"—")}</td><td>${esc(x.party_name||"")}</td><td>${esc(x.description||"")}</td><td>${esc(x.account_type||"")}</td><td class="num">${money(x.amount)}</td></tr>`).join(""):`<tr><td colspan="7" class="empty">कोई प्रविष्टि नहीं / No entries</td></tr>`;
+ const income=rows.filter(isIncome),expense=rows.filter(isExpense);
+ const sum=list=>list.reduce((a,x)=>a+Number(x.amount||0),0);
+ let w=window.open("","_blank");if(!w)return alert("पॉप-अप अनुमति दें / Allow pop-ups");
+ w.document.write(`<html><head><meta charset="utf-8"><title>Monthly Cashbook</title><style>
+ @page{size:A4 landscape;margin:12mm}body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;color:#17221e;padding:0}h2,h3{text-align:center;margin:7px}.summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.box{border:1px solid #9aa;padding:8px;break-inside:avoid}.box strong{display:inline-block;margin:4px 12px 4px 0}table{width:100%;border-collapse:collapse;margin:8px 0 18px}td,th{border:1px solid #999;padding:6px;font-size:10px}th{background:#edf5ef}td.num{text-align:right;white-space:nowrap}thead{display:table-header-group}tr{break-inside:avoid}.section{margin-top:18px;break-inside:auto}.section h3{text-align:left;border-bottom:2px solid #176b51;padding-bottom:5px}.total{font-weight:bold;background:#e7f3eb}.actions{text-align:center;margin:22px 0}.actions button{padding:11px 22px;font-size:15px;background:#176b51;color:white;border:0;border-radius:7px}.muted{font-size:10px;color:#555}@media print{.actions{display:none!important}}
+ </style></head><body><h2>VV-NRWS PHASE-2 NALANDA</h2><h3>मासिक आय-व्यय विवरण / Monthly Cashbook: ${esc(month)}</h3>
+ <div class="summary"><div class="box"><b>नकद खाता / Cash</b><p>Opening: ${money(d.cash_opening)} | Income: ${money(d.cash_income)} | Expense: ${money(d.cash_expense)} | Closing: ${money(d.cash_closing)}</p><p>वास्तविक भुगतान प्राप्त / Received: ${money(d.cash_received)}</p></div><div class="box"><b>बैंक खाता / Bank</b><p>Opening: ${money(d.bank_opening)} | Income: ${money(d.bank_income)} | Expense: ${money(d.bank_expense)} | Closing: ${money(d.bank_closing)}</p><p>वास्तविक भुगतान प्राप्त / Received: ${money(d.bank_received)}</p></div></div>
+ <div class="box"><strong>कुल आय / Total Income: ${money(d.total_income)}</strong><strong>कुल व्यय / Total Expense: ${money(d.total_expense)}</strong><strong>शुद्ध बचत/घाटा / Net Savings-Deficit: ${money(Number(d.total_income||0)-Number(d.total_expense||0))}</strong></div>
+ <section class="section"><h3>आय का पूरा विवरण / Income Details</h3><table><thead><tr><th>लेखा तारीख/माह</th><th>वास्तविक भुगतान तारीख</th><th>रसीद नं.</th><th>किससे प्राप्त</th><th>विवरण</th><th>खाता</th><th>राशि (₹)</th></tr></thead><tbody>${renderRows(income)}<tr class="total"><td colspan="6">कुल आय / Income Total</td><td class="num">${money(sum(income))}</td></tr></tbody></table></section>
+ <section class="section"><h3>व्यय का पूरा विवरण / Expense Details</h3><table><thead><tr><th>लेखा तारीख/माह</th><th>वास्तविक भुगतान तारीख</th><th>वाउचर नं.</th><th>भुगतान किसे</th><th>विवरण</th><th>खाता</th><th>राशि (₹)</th></tr></thead><tbody>${renderRows(expense)}<tr class="total"><td colspan="6">कुल व्यय / Expense Total</td><td class="num">${money(sum(expense))}</td></tr></tbody></table></section>
+ <p class="muted">नोट: लेखा तारीख/माह और वास्तविक भुगतान तारीख अलग-अलग दिखाई गई हैं।</p><div class="actions"><button type="button" onclick="window.print()">प्रिंट करें / Print / Save as PDF</button></div></body></html>`);w.document.close();
+};
 function ledgerTypeChanged(){let income=$("ledgerType").value==="income";$("ledgerPartyLabel").textContent=income?"राशि किससे प्राप्त हुई? (नाम)":"भुगतान किसे किया गया? (नाम)";$("ledgerHouseLabel").textContent=income?"मकान/फ्लैट नंबर":"मकान/फ्लैट नंबर (यदि लागू हो)";}
 $("ledgerType").onchange=ledgerTypeChanged;ledgerTypeChanged();
 
@@ -562,68 +581,28 @@ async function openingLoad(){let yr=Number($("openingYear").value)||new Date().g
 $("openingYear").onchange=openingLoad;
 $("saveOpeningBtn").onclick=async()=>{let yr=Number($("openingYear").value),cash=Number($("openingCash").value),bank=Number($("openingBank").value);if(!Number.isInteger(yr)||!Number.isFinite(cash)||cash<0||!Number.isFinite(bank)||bank<0)return say("openingMsg","वर्ष और सही नकद/बैंक राशि भरें।");let r=await sb.from("society_opening_balances").upsert({fiscal_year_start:yr+"-04-01",cash_opening:cash,bank_opening:bank,notes:$("openingNote").value.trim()||null,updated_by:(await sb.auth.getUser()).data.user.id},{onConflict:"fiscal_year_start"});if(r.error)return say("openingMsg",r.error.message);say("openingMsg","प्रारंभिक बैलेंस सेव हो गया / Opening balances saved.","success");await openingLoad()};
 $("annualReportBtn").onclick=async()=>{
-  let yr=Number($("annualYear").value);
-  if(!Number.isInteger(yr)||yr<2000)return alert("वित्तीय वर्ष का सही प्रारंभ वर्ष भरें");
-  const months=[];
-  for(let m=4;m<=12;m++)months.push(`${yr}-${String(m).padStart(2,"0")}`);
-  for(let m=1;m<=3;m++)months.push(`${yr+1}-${String(m).padStart(2,"0")}`);
-  // Open the print window immediately within the button click so mobile browsers do not block it.
-  let w=window.open("","_blank");
-  if(!w)return alert("पॉप-अप अनुमति दें / Allow pop-ups");
-  w.document.write("<html><head><meta charset='utf-8'><title>Annual Cashbook</title></head><body style='font-family:system-ui;padding:24px'>वार्षिक रिपोर्ट तैयार हो रही है... / Preparing annual report...</body></html>");
-  let results;
-  try{
-    results=await Promise.all(months.map(async ym=>{
-      const r=await sb.rpc("ledger_monthly_report",{p_month:ym+"-01"});
-      if(r.error)throw new Error(`${ym}: ${r.error.message}`);
-      const d=r.data||{};
-      return {ym,cashIncome:Number(d.cash_income||0),bankIncome:Number(d.bank_income||0),
-        totalIncome:Number(d.total_income||0),cashExpense:Number(d.cash_expense||0),
-        bankExpense:Number(d.bank_expense||0),totalExpense:Number(d.total_expense||0),
-        net:Number(d.total_income||0)-Number(d.total_expense||0)};
-    }));
-  }catch(e){w.close();return alert("मासिक विवरण नहीं बन पाया: "+e.message);}
-  const sum=k=>results.reduce((a,x)=>a+x[k],0);
-  const totalIncome=sum("totalIncome"),totalExpense=sum("totalExpense");
-  const monthRows=results.map(x=>`<tr>
-    <td>${monthLabel(x.ym)}</td><td class="num">${money(x.cashIncome)}</td>
-    <td class="num">${money(x.bankIncome)}</td><td class="num">${money(x.totalIncome)}</td>
-    <td class="num">${money(x.cashExpense)}</td><td class="num">${money(x.bankExpense)}</td>
-    <td class="num">${money(x.totalExpense)}</td><td class="num">${money(x.net)}</td>
-  </tr>`).join("");
-  w.document.open();
-  w.document.write(`<html><head><meta charset="utf-8"><title>Annual Cashbook</title><style>
-    @page{size:A4 landscape;margin:12mm}
-    body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;color:#17221e}
-    h2,h3{text-align:center;margin:7px}
-    p{font-size:12px;padding:6px;border-bottom:1px solid #ddd}
-    table{width:100%;border-collapse:collapse;margin-top:14px}
-    th,td{border:1px solid #999;padding:7px;font-size:10px}
-    th{background:#edf5ef}td.num{text-align:right;white-space:nowrap}
-    tfoot{font-weight:bold;background:#e7f3eb}
-    .summary{margin-top:18px;border-top:2px solid #176b51;padding-top:8px;break-inside:avoid}
-    .summary strong{display:inline-block;margin:6px 18px 6px 0}
-  </style></head><body>
-    <h2>VV-NRWS PHASE-2 NALANDA</h2>
-    <h3>वार्षिक आय-व्यय विवरण / Annual Cashbook ${yr}-${yr+1}</h3>
-    <p>वित्तीय वर्ष: अप्रैल ${yr} से मार्च ${yr+1} तक | प्रत्येक माह का आय-व्यय अलग-अलग</p>
-    <table><thead><tr><th>माह / Month</th><th>नकद आय</th><th>बैंक आय</th><th>कुल आय</th><th>नकद व्यय</th><th>बैंक व्यय</th><th>कुल व्यय</th><th>शुद्ध अंतर</th></tr></thead>
-    <tbody>${monthRows}</tbody><tfoot><tr><td>वार्षिक कुल / Total</td>
-    <td class="num">${money(sum("cashIncome"))}</td><td class="num">${money(sum("bankIncome"))}</td>
-    <td class="num">${money(totalIncome)}</td><td class="num">${money(sum("cashExpense"))}</td>
-    <td class="num">${money(sum("bankExpense"))}</td><td class="num">${money(totalExpense)}</td>
-    <td class="num">${money(totalIncome-totalExpense)}</td></tr></tfoot></table>
-    <section class="summary"><strong>कुल वार्षिक आय: ${money(totalIncome)}</strong>
-    <strong>कुल वार्षिक व्यय: ${money(totalExpense)}</strong>
-    <strong>आय - व्यय / Net Balance: ${money(totalIncome-totalExpense)}</strong></section>
-    <div class="print-actions" style="text-align:center;margin:18px 0">
-      <button type="button" onclick="window.print()" style="padding:12px 24px;font-size:16px;border:0;border-radius:8px;background:#176b51;color:#fff;cursor:pointer">
-        प्रिंट करें / Print / Save as PDF
-      </button>
-    </div>
-    <style>@media print{.print-actions{display:none!important}}</style>
-  </body></html>`);
-  w.document.close();
+ if(!["president","secretary","treasurer"].includes(profile?.role))return alert("यह रिपोर्ट केवल अधिकृत पदाधिकारियों के लिए है।");
+ let yr=Number($("annualYear").value);if(!Number.isInteger(yr)||yr<2000)return alert("वित्तीय वर्ष का सही प्रारंभ वर्ष भरें");
+ const months=[];for(let m=4;m<=12;m++)months.push(`${yr}-${String(m).padStart(2,"0")}`);for(let m=1;m<=3;m++)months.push(`${yr+1}-${String(m).padStart(2,"0")}`);
+ let w=window.open("","_blank");if(!w)return alert("पॉप-अप अनुमति दें / Allow pop-ups");
+ w.document.write("<html><head><meta charset='utf-8'><title>Annual Cashbook</title></head><body style='font-family:system-ui;padding:24px'>वार्षिक रिपोर्ट तैयार हो रही है... / Preparing annual report...</body></html>");
+ let results;try{results=await Promise.all(months.map(async ym=>{const r=await sb.rpc("ledger_monthly_report",{p_month:ym+"-01"});if(r.error)throw new Error(`${ym}: ${r.error.message}`);const d=r.data||{};return {ym,d,entries:d.entries||[],cashIncome:Number(d.cash_income||0),bankIncome:Number(d.bank_income||0),totalIncome:Number(d.total_income||0),cashExpense:Number(d.cash_expense||0),bankExpense:Number(d.bank_expense||0),totalExpense:Number(d.total_expense||0),net:Number(d.total_income||0)-Number(d.total_expense||0)};}));}catch(e){w.close();return alert("मासिक विवरण नहीं बन पाया: "+e.message);}
+ const sum=k=>results.reduce((a,x)=>a+x[k],0),totalIncome=sum("totalIncome"),totalExpense=sum("totalExpense");
+ const monthRows=results.map(x=>`<tr><td>${monthLabel(x.ym)}</td><td class="num">${money(x.cashIncome)}</td><td class="num">${money(x.bankIncome)}</td><td class="num">${money(x.totalIncome)}</td><td class="num">${money(x.cashExpense)}</td><td class="num">${money(x.bankExpense)}</td><td class="num">${money(x.totalExpense)}</td><td class="num">${money(x.net)}</td></tr>`).join("");
+ const entries=results.flatMap(x=>x.entries.map(e=>({...e,_reportMonth:x.ym})));
+ const income=entries.filter(x=>String(x.entry_type||"").toLowerCase()==="income"),expense=entries.filter(x=>String(x.entry_type||"").toLowerCase()==="expense");
+ const detailRows=list=>list.length?list.map(x=>`<tr><td>${esc(x._reportMonth||x.date||"")}</td><td>${esc(x.date||"")}</td><td>${esc(x.payment_date||x.date||"")}</td><td>${esc(x.document_no||"—")}</td><td>${esc(x.party_name||"")}</td><td>${esc(x.description||"")}</td><td>${esc(x.account_type||"")}</td><td class="num">${money(x.amount)}</td></tr>`).join(""):`<tr><td colspan="8">कोई प्रविष्टि नहीं / No entries</td></tr>`;
+ const sumEntries=list=>list.reduce((a,x)=>a+Number(x.amount||0),0);
+ const first=results[0]?.d||{},last=results[results.length-1]?.d||{};
+ w.document.open();w.document.write(`<html><head><meta charset="utf-8"><title>Annual Cashbook</title><style>
+ @page{size:A4 landscape;margin:12mm}body{font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,sans-serif;color:#17221e}h2,h3{text-align:center;margin:7px}.summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.box{border:1px solid #9aa;padding:8px;break-inside:avoid}.box strong{display:inline-block;margin:4px 12px 4px 0}table{width:100%;border-collapse:collapse;margin:10px 0 18px}th,td{border:1px solid #999;padding:6px;font-size:9px}th{background:#edf5ef}td.num{text-align:right;white-space:nowrap}thead{display:table-header-group}tr{break-inside:avoid}tfoot{font-weight:bold;background:#e7f3eb}.section{margin-top:20px}.section h3{text-align:left;border-bottom:2px solid #176b51;padding-bottom:5px}.total{font-weight:bold;background:#e7f3eb}.actions{text-align:center;margin:22px 0}.actions button{padding:11px 22px;font-size:15px;background:#176b51;color:white;border:0;border-radius:7px}.muted{font-size:10px;color:#555}@media print{.actions{display:none!important}}
+ </style></head><body><h2>VV-NRWS PHASE-2 NALANDA</h2><h3>वार्षिक आय-व्यय विवरण / Annual Cashbook ${yr}-${yr+1}</h3><p>वित्तीय वर्ष: अप्रैल ${yr} से मार्च ${yr+1} तक</p>
+ <div class="summary"><div class="box"><b>नकद खाता / Cash</b><p>Opening Balance (April): ${money(first.cash_opening)} | Closing Balance (March): ${money(last.cash_closing)}</p></div><div class="box"><b>बैंक खाता / Bank</b><p>Opening Balance (April): ${money(first.bank_opening)} | Closing Balance (March): ${money(last.bank_closing)}</p></div></div>
+ <div class="box"><strong>कुल वार्षिक आय: ${money(totalIncome)}</strong><strong>कुल वार्षिक व्यय: ${money(totalExpense)}</strong><strong>शुद्ध बचत/घाटा: ${money(totalIncome-totalExpense)}</strong></div>
+ <section class="section"><h3>महीनेवार सारांश / Month-wise Summary</h3><table><thead><tr><th>माह / Month</th><th>नकद आय</th><th>बैंक आय</th><th>कुल आय</th><th>नकद व्यय</th><th>बैंक व्यय</th><th>कुल व्यय</th><th>शुद्ध अंतर</th></tr></thead><tbody>${monthRows}</tbody><tfoot><tr><td>वार्षिक कुल / Total</td><td class="num">${money(sum("cashIncome"))}</td><td class="num">${money(sum("bankIncome"))}</td><td class="num">${money(totalIncome)}</td><td class="num">${money(sum("cashExpense"))}</td><td class="num">${money(sum("bankExpense"))}</td><td class="num">${money(totalExpense)}</td><td class="num">${money(totalIncome-totalExpense)}</td></tr></tfoot></table></section>
+ <section class="section"><h3>पूरे वित्तीय वर्ष की आय प्रविष्टियाँ / Annual Income Details</h3><table><thead><tr><th>लेखा माह</th><th>लेखा तारीख</th><th>वास्तविक भुगतान तारीख</th><th>रसीद नं.</th><th>किससे प्राप्त</th><th>विवरण</th><th>खाता</th><th>राशि (₹)</th></tr></thead><tbody>${detailRows(income)}<tr class="total"><td colspan="7">कुल आय प्रविष्टियाँ / Income Total</td><td class="num">${money(sumEntries(income))}</td></tr></tbody></table></section>
+ <section class="section"><h3>पूरे वित्तीय वर्ष की व्यय प्रविष्टियाँ / Annual Expense Details</h3><table><thead><tr><th>लेखा माह</th><th>लेखा तारीख</th><th>वास्तविक भुगतान तारीख</th><th>वाउचर नं.</th><th>भुगतान किसे</th><th>विवरण</th><th>खाता</th><th>राशि (₹)</th></tr></thead><tbody>${detailRows(expense)}<tr class="total"><td colspan="7">कुल व्यय प्रविष्टियाँ / Expense Total</td><td class="num">${money(sumEntries(expense))}</td></tr></tbody></table></section>
+ <p class="muted">नोट: लेखा माह/तारीख और वास्तविक भुगतान तारीख अलग-अलग दिखाई गई हैं। प्रारंभिक बैलेंस अप्रैल माह के opening balance तथा अंतिम बैलेंस मार्च माह के closing balance से लिया गया है।</p><div class="actions"><button type="button" onclick="window.print()">प्रिंट करें / Print / Save as PDF</button></div></body></html>`);w.document.close();
 };
 function monthLabel(ym){return new Date(ym+"-01T00:00:00").toLocaleDateString("hi-IN",{month:"long",year:"numeric"})}
 function rateForMonth(prop,rateRows,ym){let cutoff=ym+"-01",candidates=(rateRows||[]).filter(r=>r.effective_from<=cutoff);for(let scope of ["property","property_type","uniform"]){let hits=candidates.filter(r=>r.rate_scope===scope&&(scope==="property"?r.property_id===prop.property_id:scope==="property_type"?r.property_type===prop.property_type:true)).sort((a,b)=>b.effective_from.localeCompare(a.effective_from));if(hits.length)return Number(hits[0].amount)||0}if(prop.property_type==="Bungalow"&&ym>="2026-04"&&ym<="2026-10")return 800;return null}
