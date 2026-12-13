@@ -128,6 +128,8 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
 
 
 .library-book-row{display:flex;gap:12px;align-items:flex-start}.library-book-info{min-width:0;flex:1}.lib-dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.lib-stat{padding:14px;border:1px solid #dce9df;border-radius:12px;background:#f3f8f4;display:flex;flex-direction:column;gap:6px}.lib-stat b{font-size:24px;color:#155a38}.lib-report-table{width:100%;border-collapse:collapse;font-size:13px}.lib-report-table th,.lib-report-table td{border:1px solid #d8e2da;padding:7px;text-align:left}.lib-report-table th{background:#edf5ef}
+
+.phc-section{margin:18px 0;padding-top:12px;border-top:1px solid #e5eee7}.phc-section h3,.phc-admin h3{font-size:16px;color:#155a38;margin:4px 0 10px}.phc-banner-list{display:flex;gap:10px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x mandatory}.phc-banner-card{flex:0 0 88%;scroll-snap-align:start;border:1px solid #dce9df;border-radius:14px;overflow:hidden;background:#f7fbf7}.phc-banner-card img{width:100%;max-height:230px;object-fit:contain;background:#eef5ef;display:block}.phc-resource-card{border:1px solid #e0eae2;border-radius:12px;padding:12px;margin:9px 0;background:#fbfdfb}.phc-resource-card h4{margin:0 0 6px;color:#17583a;font-size:15px}.phc-resource-card p{margin:5px 0;white-space:pre-wrap;font-size:13px}.phc-resource-meta{font-size:11px;color:#75847a}.phc-resource-card img{width:100%;max-height:260px;object-fit:contain;background:#f0f5f1;margin-top:8px}.phc-resource-card a{display:inline-block;margin-top:8px;color:#087a49;font-weight:700}.phc-admin{border:1px solid #cfe2d3;background:#f5faf5;border-radius:13px;padding:13px;margin-top:20px}.phc-admin .phc-resource-card button{margin-top:8px}
 </style></head><body>
 <header><h1>VV-NRWS PHASE-2 NALANDA</h1><p>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसाइटी फेज-2 नालंदा</p></header><main>
 <div id="configWarning" class="card hidden"><b>सेटअप अधूरा है</b><p class="muted">config.js में Supabase Publishable Key भरें। Secret key कभी न डालें।</p></div>
@@ -301,10 +303,40 @@ main{max-width:720px;margin:0 auto;padding:0 0 96px}
 </div>
 
 <div id="firstAidTab" class="card hidden">
-  <h2>प्राथमिक उपचार केन्द्र / First Aid Centre</h2>
-  <p>सोसाइटी के प्राथमिक उपचार केन्द्र से संपर्क करने के लिए नीचे दिए गए नंबर पर कॉल करें।</p>
-  <p><b>संपर्क नंबर:</b> <a href="tel:9852066916">98520 66916</a></p>
-  <p class="muted">आपात स्थिति में आवश्यकता अनुसार नजदीकी अस्पताल या एम्बुलेंस सेवा से भी संपर्क करें।</p>
+  <h2>प्राथमिक उपचार केन्द्र / Primary Health Care Center</h2>
+  <p class="muted">स्वास्थ्य जागरूकता, जरूरी सलाह और आधिकारिक स्वास्थ्य सूचनाएँ।</p>
+  <div id="phcBannerSection" class="hidden">
+    <h3>स्वास्थ्य जागरूकता बैनर</h3>
+    <div id="phcBannerList" class="phc-banner-list"></div>
+  </div>
+  <div class="phc-section">
+    <h3>जरूरी सलाह एवं सुझाव</h3><div id="phcAdviceList" class="phc-resource-list">सूचनाएँ लोड हो रही हैं...</div>
+  </div>
+  <div class="phc-section">
+    <h3>सरकारी निर्देश एवं एडवाइजरी</h3><div id="phcGovList" class="phc-resource-list">सूचनाएँ लोड हो रही हैं...</div>
+  </div>
+  <div class="phc-section">
+    <h3>स्वास्थ्य पोस्टर एवं डाउनलोड</h3><div id="phcPosterList" class="phc-resource-list">पोस्टर लोड हो रहे हैं...</div>
+  </div>
+  <div id="phcManagePanel" class="phc-admin hidden">
+    <h3>स्वास्थ्य सामग्री प्रबंधन / Manage Health Resources</h3>
+    <p class="muted">यह सुविधा केवल अध्यक्ष, सचिव और कोषाध्यक्ष के लिए है।</p>
+    <label>सामग्री का प्रकार *</label>
+    <select id="phcType"><option value="banner">स्वास्थ्य बैनर</option><option value="advice">सलाह एवं सुझाव</option><option value="government">सरकारी निर्देश / एडवाइजरी</option><option value="poster">स्वास्थ्य पोस्टर / PDF</option></select>
+    <label>शीर्षक *</label><input id="phcTitle" maxlength="180" placeholder="सूचना का शीर्षक">
+    <label>विवरण / सलाह</label><textarea id="phcDescription" maxlength="3000" placeholder="संक्षिप्त विवरण या जरूरी सावधानी"></textarea>
+    <label>स्रोत / जारी करने वाला विभाग</label><input id="phcSource" maxlength="180" placeholder="जैसे: स्वास्थ्य एवं परिवार कल्याण मंत्रालय">
+    <label>जारी करने की तारीख</label><input id="phcIssueDate" type="date">
+    <label>पोस्टर / बैनर / PDF फाइल</label><input id="phcFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+    <label>दिखाने का क्रम</label><input id="phcOrder" type="number" min="1" value="1">
+    <button type="button" id="phcUploadBtn">प्रकाशित करें / Upload</button><p id="phcMsg" class="muted" aria-live="polite"></p>
+    <h3>अपलोड की गई सामग्री</h3><div id="phcManageList" class="phc-resource-list">लोड हो रहा है...</div>
+  </div>
+  <div class="phc-section">
+    <h3>संपर्क एवं सहायता</h3>
+    <p>प्राथमिक उपचार केन्द्र संपर्क नंबर: <a href="tel:9852066916">98520 66916</a></p>
+    <p class="muted">आपात स्थिति में नजदीकी अस्पताल या एम्बुलेंस सेवा से भी संपर्क करें। यह सूचना पृष्ठ आपात चिकित्सा सेवा का विकल्प नहीं है।</p>
+  </div>
 </div>
 
 <div id="libraryTab" class="card hidden">
@@ -428,6 +460,7 @@ async function profileLoad(user){
   await noticesLoad();
   await complaintsLoad();
   await bannerLoad();
+  await phcResourcesLoad();
   await libraryLoad();
   const pendingLibraryBook=new URLSearchParams(location.search).get("libraryBook");
   if(pendingLibraryBook){
@@ -1289,6 +1322,36 @@ $("bannerUploadBtn").onclick=async()=>{
   }catch(e){say("bannerMsg","अपलोड नहीं हो सका: "+(e.message||String(e)));}
   finally{$("bannerUploadBtn").disabled=false;}
 };
+const PHC_BUCKET="phc-resources",PHC_MAX_SIZE=20*1024*1024;
+let phcRows=[],phcUrls=[];
+function phcDate(v){return v?new Date(v+"T00:00:00").toLocaleDateString("hi-IN"):"तारीख उपलब्ध नहीं"}
+async function phcResourcesLoad(){
+  if(!sb||!profile||profile.status!=="approved")return;
+  $("phcManagePanel").classList.toggle("hidden",!isOfficeBearer());
+  const r=await sb.from("phc_resources").select("id,resource_type,title,description,source,issue_date,file_name,file_path,mime_type,sort_order,created_at").eq("is_active",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false});
+  if(r.error){["phcAdviceList","phcGovList","phcPosterList"].forEach(id=>$(id).textContent="स्वास्थ्य सामग्री लोड नहीं हुई: "+r.error.message);return;}
+  phcRows=r.data||[];phcUrls=[];
+  for(const row of phcRows){if(row.file_path){const u=await sb.storage.from(PHC_BUCKET).createSignedUrl(row.file_path,3600);phcUrls.push(u.error?null:u.data.signedUrl)}else phcUrls.push(null)}
+  const render=(x,i)=>`<article class="phc-resource-card"><h4>${esc(x.title)}</h4>${x.description?`<p>${esc(x.description)}</p>`:""}<div class="phc-resource-meta">${x.source?"स्रोत: "+esc(x.source)+" • ":""}${phcDate(x.issue_date)}</div>${phcUrls[i]&&x.mime_type?.startsWith("image/")?`<img src="${phcUrls[i]}" alt="${esc(x.title)}">`:""}${phcUrls[i]&&x.mime_type==="application/pdf"?`<a href="${phcUrls[i]}" target="_blank" rel="noopener">PDF देखें / डाउनलोड करें</a>`:""}</article>`;
+  const fill=(id,type,empty)=>{const rows=phcRows.map((x,i)=>({x,i})).filter(z=>z.x.resource_type===type);$(id).innerHTML=rows.length?rows.map(z=>render(z.x,z.i)).join(""):`<p class="muted">${empty}</p>`};
+  const banners=phcRows.map((x,i)=>({x,i})).filter(z=>z.x.resource_type==="banner"&&phcUrls[z.i]);
+  $("phcBannerSection").classList.toggle("hidden",!banners.length);
+  $("phcBannerList").innerHTML=banners.map(({x,i})=>`<div class="phc-banner-card">${x.mime_type?.startsWith("image/")?`<img src="${phcUrls[i]}" alt="${esc(x.title)}">`:""}<div style="padding:10px"><b>${esc(x.title)}</b>${x.description?`<p>${esc(x.description)}</p>`:""}<small class="phc-resource-meta">${esc(x.source||"")} ${phcDate(x.issue_date)}</small></div></div>`).join("");
+  fill("phcAdviceList","advice","अभी कोई सलाह या सुझाव प्रकाशित नहीं है।");fill("phcGovList","government","अभी कोई सरकारी निर्देश प्रकाशित नहीं है।");fill("phcPosterList","poster","अभी कोई पोस्टर उपलब्ध नहीं है।");
+  if(isOfficeBearer())$("phcManageList").innerHTML=phcRows.length?phcRows.map(x=>`<div class="phc-resource-card"><b>${esc(x.title)}</b><div class="phc-resource-meta">${esc(x.resource_type)} • ${phcDate(x.issue_date)}</div><button type="button" class="danger" data-phc-delete="${esc(x.id)}">हटाएँ</button></div>`).join("") :"अभी कोई सामग्री अपलोड नहीं है।";
+  document.querySelectorAll("[data-phc-delete]").forEach(b=>b.onclick=()=>phcDelete(b.dataset.phcDelete));
+}
+$("phcUploadBtn").onclick=async()=>{
+  if(!isOfficeBearer())return say("phcMsg","अपलोड का अधिकार केवल अध्यक्ष, सचिव और कोषाध्यक्ष को है।");
+  const type=$("phcType").value,title=$("phcTitle").value.trim(),description=$("phcDescription").value.trim(),source=$("phcSource").value.trim(),issueDate=$("phcIssueDate").value||null,file=$("phcFile").files?.[0],order=Math.max(1,Number($("phcOrder").value)||1);
+  if(!title)return say("phcMsg","कृपया शीर्षक भरें।");if(file&&!( ["image/jpeg","image/png","image/webp","application/pdf"].includes(file.type)))return say("phcMsg","केवल JPG, PNG, WEBP और PDF स्वीकार हैं।");if(file&&file.size>PHC_MAX_SIZE)return say("phcMsg","फाइल 20 MB से छोटी होनी चाहिए।");
+  $("phcUploadBtn").disabled=true;say("phcMsg","सामग्री अपलोड हो रही है...","success");let path=null;
+  try{const user=await sb.auth.getUser();if(user.error||!user.data.user)throw new Error("लॉगिन सत्र उपलब्ध नहीं है।");if(file){const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");path=`${user.data.user.id}/${Date.now()}_${crypto.randomUUID()}_${safe}`;const up=await sb.storage.from(PHC_BUCKET).upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;}
+    const ins=await sb.from("phc_resources").insert({resource_type:type,title,description:description||null,source:source||null,issue_date:issueDate,file_name:file?.name||null,file_path:path,mime_type:file?.type||null,sort_order:order,is_active:true,created_by:user.data.user.id});if(ins.error){if(path)await sb.storage.from(PHC_BUCKET).remove([path]);throw ins.error;}
+    ["phcTitle","phcDescription","phcSource","phcIssueDate","phcFile"].forEach(id=>$(id).value="");say("phcMsg","सामग्री सफलतापूर्वक प्रकाशित हो गई।","success");await phcResourcesLoad();
+  }catch(e){say("phcMsg","अपलोड नहीं हो सका: "+(e.message||String(e)));}finally{$("phcUploadBtn").disabled=false;}
+};
+async function phcDelete(id){if(!isOfficeBearer()||!confirm("क्या आप यह स्वास्थ्य सामग्री हटाना चाहते हैं?"))return;const row=phcRows.find(x=>x.id===id);if(!row)return;if(row.file_path){const rm=await sb.storage.from(PHC_BUCKET).remove([row.file_path]);if(rm.error)return say("phcMsg","फाइल नहीं हट सकी: "+rm.error.message);}const d=await sb.from("phc_resources").delete().eq("id",id);if(d.error)return say("phcMsg","रिकॉर्ड नहीं हट सका: "+d.error.message);say("phcMsg","सामग्री हटा दी गई।","success");await phcResourcesLoad();}
 async function verifyDocumentFromUrl(){let params=new URLSearchParams(location.search),no=params.get("verify"),token=params.get("token");if(!no||!token)return false;["authSection","pendingSection","appSection"].forEach(id=>$(id).classList.add("hidden"));$("verifySection").classList.remove("hidden");let v=await sb.rpc("verify_ledger_document",{p_document_no:no,p_token:token});if(v.error){$("verifyResult").textContent="सत्यापन उपलब्ध नहीं / Verification unavailable: "+v.error.message;return true}let d=v.data;if(!d||d.valid!==true){$("verifyResult").textContent="यह दस्तावेज़ सत्यापित नहीं हुआ / Invalid or unverified document.";return true}$("verifyResult").innerHTML=`<span class="status">VALID / वैध</span><p><b>${esc(d.society)}</b></p><p>Document: ${esc(d.document_no)}</p><p>Name: ${esc(d.party_name||"")}</p><p>House: ${esc(d.house_no||"")}</p><p>Details: ${esc(d.description||"")}</p><p>Amount: ${money(d.amount)}</p><p>Date: ${esc(d.entry_date||"")}</p>`;return true}
 (async()=>{if(!sb)return;if(await verifyDocumentFromUrl())return;let r=await sb.auth.getSession();if(r.data.session)try{await profileLoad(r.data.session.user)}catch(e){say("loginMsg",e.message)}})();
 </script>
