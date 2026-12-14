@@ -711,7 +711,7 @@ function sortCashbookTables(mode){
   rows.forEach(row=>body.insertBefore(row,total||null));
  }
 }
-</script><script>
+<\/script><script>
 function sortCashbookTables(mode){
  const table=document.getElementById("annualExpenseDetailsTable");if(!table)return;
  const body=table.querySelector("tbody");if(!body)return;
@@ -722,7 +722,7 @@ function sortCashbookTables(mode){
   :a.dataset.sortDate.localeCompare(b.dataset.sortDate)||a.dataset.sortUnit.localeCompare(b.dataset.sortUnit,undefined,{numeric:true,sensitivity:"base"}));
  rows.forEach(row=>body.insertBefore(row,total||null));
 }
-</script></body></html>`);w.document.close();
+<\/script></body></html>`);w.document.close();
 };
 function ledgerTypeChanged(){let income=$("ledgerType").value==="income";$("expenseAccountingMonthField").classList.toggle("hidden",income);if(!income&&!$("expenseAccountingMonth").value)$("expenseAccountingMonth").value=new Date().toISOString().slice(0,7);$("ledgerPartyLabel").textContent=income?"राशि किससे प्राप्त हुई? (सदस्य/नाम)":"भुगतान किस Vendor / Supplier को किया गया?";$("ledgerParty").placeholder=income?"सदस्य का नाम / Member name":"Vendor / दुकानदार / ठेकेदार का नाम";$("ledgerHouseField").classList.toggle("hidden",!income);$("incomePropertyFields").classList.toggle("hidden",!income);$("ledgerDescriptionLabel").textContent=income?"विवरण / Description":"किस सामान / कार्य के लिए भुगतान किया? / Purpose of payment";$("ledgerDescription").placeholder=income?"सदस्यता शुल्क / Maintenance fee":"जैसे बिजली सामग्री, प्लंबिंग कार्य, सफाई सामग्री, मरम्मत आदि";$("ledgerCategory").placeholder=income?"Maintenance / अन्य प्राप्ति":"जैसे बिजली, मरम्मत, सफाई, सुरक्षा, निर्माण सामग्री आदि";$("ledgerSaveBtn").textContent=income?"लेखा प्रविष्टि सेव करें":"भुगतान वाउचर बनाएं और व्यय सेव करें";}
 $("ledgerType").onchange=ledgerTypeChanged;ledgerTypeChanged();
