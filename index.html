@@ -705,11 +705,15 @@ function sortCashbookTables(mode){
   const body=table.querySelector("tbody");if(!body)return;
   const total=body.querySelector("tr.total");
   const rows=[...body.querySelectorAll("tr[data-sort-date]")];
-  rows.sort((a,b)=>mode==="unit"
-   ?a.dataset.sortUnit.localeCompare(b.dataset.sortUnit,undefined,{numeric:true,sensitivity:"base"})||a.dataset.sortDate.localeCompare(b.dataset.sortDate)
-   :a.dataset.sortDate.localeCompare(b.dataset.sortDate)||a.dataset.sortUnit.localeCompare(b.dataset.sortUnit,undefined,{numeric:true,sensitivity:"base"}));
+  const getUnit=row=>(row.cells[4]?.textContent||"").trim();
+  const getDate=row=>(row.cells[1]?.textContent||row.dataset.sortDate||"").trim();
+  rows.sort((a,b)=>{
+   const unitCompare=getUnit(a).localeCompare(getUnit(b),undefined,{numeric:true,sensitivity:"base"});
+   const dateCompare=getDate(a).localeCompare(getDate(b));
+   return mode==="unit"?(unitCompare||dateCompare):(dateCompare||unitCompare);
+  });
   rows.forEach(row=>body.insertBefore(row,total||null));
- }
+ });
 }
 <\/script><script>
 function sortCashbookTables(mode){
@@ -717,9 +721,13 @@ function sortCashbookTables(mode){
  const body=table.querySelector("tbody");if(!body)return;
  const total=body.querySelector("tr.total");
  const rows=[...body.querySelectorAll("tr[data-sort-date]")];
- rows.sort((a,b)=>mode==="unit"
-  ?a.dataset.sortUnit.localeCompare(b.dataset.sortUnit,undefined,{numeric:true,sensitivity:"base"})||a.dataset.sortDate.localeCompare(b.dataset.sortDate)
-  :a.dataset.sortDate.localeCompare(b.dataset.sortDate)||a.dataset.sortUnit.localeCompare(b.dataset.sortUnit,undefined,{numeric:true,sensitivity:"base"}));
+ const getUnit=row=>(row.cells[5]?.textContent||"").trim();
+ const getDate=row=>(row.cells[2]?.textContent||row.dataset.sortDate||"").trim();
+ rows.sort((a,b)=>{
+  const unitCompare=getUnit(a).localeCompare(getUnit(b),undefined,{numeric:true,sensitivity:"base"});
+  const dateCompare=getDate(a).localeCompare(getDate(b));
+  return mode==="unit"?(unitCompare||dateCompare):(dateCompare||unitCompare);
+ });
  rows.forEach(row=>body.insertBefore(row,total||null));
 }
 <\/script></body></html>`);w.document.close();
