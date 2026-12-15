@@ -519,33 +519,50 @@ async function loadAmountWiseMaintenanceCount(){
   if(ar.error)throw ar.error;
   const allocations=ar.data||[],ids=[...new Set(allocations.map(a=>a.ledger_entry_id).filter(Boolean))];
   if(!ids.length){host.innerHTML="इस महीने कोई मेंटेनेंस भुगतान दर्ज नहीं है।";return;}
-  const er=await sb.from("ledger_entries").select("id,property_id,house_no,entry_type,receipt_category").in("id",ids).eq("entry_type","income").eq("receipt_category","maintenance");
+  const er=await sb.from("ledger_entries").select("id,property_id,house_no,party_name,entry_type,receipt_category").in("id",ids).eq("entry_type","income").eq("receipt_category","maintenance");
   if(er.error)throw er.error;
   const entries=er.data||[],entryById=new Map(entries.map(e=>[String(e.id),e]));
   const propertyIds=[...new Set(entries.filter(e=>e.property_id).map(e=>e.property_id))];
-  let propertyHouse=new Map();
+  let propertyInfo=new Map();
   if(propertyIds.length){
-   const pr=await sb.from("vvnrws_properties").select("property_id,house_no").in("property_id",propertyIds);
+   const pr=await sb.from("vvnrws_properties").select("property_id,house_no,owner_name,mobile_number").in("property_id",propertyIds);
    if(pr.error)throw pr.error;
-   propertyHouse=new Map((pr.data||[]).map(p=>[String(p.property_id),String(p.house_no||"").trim()]));
+   propertyInfo=new Map((pr.data||[]).map(p=>[String(p.property_id),{house:String(p.house_no||"").trim(),owner:String(p.owner_name||"").trim(),mobile:String(p.mobile_number||"").trim()}]));
   }
   const byHouse=new Map();
   for(const a of allocations){
    const e=entryById.get(String(a.ledger_entry_id));if(!e)continue;
-   const house=String(e.house_no||propertyHouse.get(String(e.property_id||""))||"").trim();
-   if(!house)continue;
+   const pi=propertyInfo.get(String(e.property_id||""))||{};
+   const house=String(e.house_no||pi.house||"").trim();if(!house)continue;
    const key=house.toLocaleLowerCase("en-IN");
-   byHouse.set(key,{house,amount:(byHouse.get(key)?.amount||0)+Number(a.amount||0)});
+   const old=byHouse.get(key)||{house,owner:pi.owner||"",amount:0};
+   old.amount+=Number(a.amount||0);
+   if(!old.owner)old.owner=pi.owner||e.party_name||"";
+   if(!old.mobile)old.mobile=pi.mobile||"";
+   byHouse.set(key,old);
   }
   const grouped=new Map();
   for(const item of byHouse.values()){
-   const cents=Math.round(item.amount*100),label=money(cents/100);
-   grouped.set(cents,(grouped.get(cents)||0)+1);
+   const cents=Math.round(item.amount*100),bucket=grouped.get(cents)||[];bucket.push(item);grouped.set(cents,bucket);
   }
   const sorted=[...grouped.entries()].sort((a,b)=>b[0]-a[0]);
   const totalHouses=byHouse.size;
-  host.innerHTML=sorted.length?`<div class="row"><div class="item"><b>कुल भुगतान करने वाले मकान</b><div>${totalHouses}</div></div><div class="item"><b>लेखा माह</b><div>${esc(hindiMonthLabel(ym))}</div></div></div><div style="overflow-x:auto"><table><thead><tr><th>कुल जमा राशि</th><th>मकानों की संख्या</th></tr></thead><tbody>${sorted.map(([c,n])=>`<tr><td>${money(c/100)}</td><td>${n}</td></tr>`).join("")}</tbody></table></div>`:"इस महीने कोई मिलान योग्य मेंटेनेंस भुगतान नहीं मिला।";
-  msg.textContent="गिनती मकान के आधार पर है। एक मकान की उसी महीने की सभी मेंटेनेंस किस्तें जोड़कर एक बार गिना गया है।";
+  host.innerHTML=sorted.length?`<div class="row"><div class="item"><b>कुल भुगतान करने वाले मकान</b><div>${totalHouses}</div></div><div class="item"><b>लेखा माह</b><div>${esc(hindiMonthLabel(ym))}</div></div></div><h3>राशि के अनुसार भुगतान / Amount-wise Count</h3><div class="amount-wise-buttons" style="display:grid;grid-template-columns:1fr;gap:12px">${sorted.map(([c,items])=>`<button type="button" class="secondary" data-amount-house-count="${c}" style="text-align:left;padding:18px 16px;font-size:1.08rem;font-weight:700">${money(c/100)} — ${items.length} मकान / भुगतानकर्ता</button>`).join("")}</div><div id="amountWiseHouseDetails" class="card hidden" style="margin-top:14px"><h3 id="amountWiseHouseDetailsTitle">भुगतानकर्ताओं की सूची</h3><div id="amountWiseHouseDetailsList"></div><button type="button" id="amountWiseHouseDetailsPdf" class="secondary">PDF सेव / Print</button></div>`:"इस महीने कोई मिलान योग्य मेंटेनेंस भुगतान नहीं मिला।";
+  const detail=$("amountWiseHouseDetails"),detailTitle=$("amountWiseHouseDetailsTitle"),detailList=$("amountWiseHouseDetailsList");
+  host.querySelectorAll("[data-amount-house-count]").forEach(btn=>btn.addEventListener("click",()=>{
+   const cents=Number(btn.dataset.amountHouseCount),items=grouped.get(cents)||[];
+   detailTitle.textContent=`${money(cents/100)} जमा करने वाले मकान (${items.length})`;
+   const sortedItems=[...items].sort((a,b)=>a.house.localeCompare(b.house,"en",{numeric:true}));
+   detailList.innerHTML=sortedItems.map((x,i)=>`<div class="item"><b>${i+1}. ${esc(x.house)}</b>${x.owner?`<div class="muted">मालिक / भुगतानकर्ता: ${esc(x.owner)}</div>`:""}${x.mobile?`<div class="muted">मोबाइल: ${esc(x.mobile)}</div>`:""}<div class="muted">जमा राशि: ${money(x.amount)}</div></div>`).join("");
+   const pdfBtn=$("amountWiseHouseDetailsPdf");
+   pdfBtn.onclick=()=>{
+    const rows=sortedItems.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.house)}</td><td>${esc(x.owner||"—")}</td><td>${esc(x.mobile||"—")}</td><td>${money(x.amount)}</td></tr>`).join("");
+    const w=window.open("","_blank");if(!w){alert("PDF बनाने के लिए pop-up अनुमति दें / Allow pop-ups");return;}
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Amount-wise Maintenance List</title><style>@page{size:A4;margin:15mm}body{font-family:Arial,"Noto Sans Devanagari",sans-serif;color:#173b2e}h2,p{text-align:center}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border:1px solid #888;padding:8px;text-align:left}th{background:#e8f1ec}.total{text-align:right;font-weight:bold;margin-top:16px}</style></head><body><h2>वास्तु विहार नालंदा रेसिडेंशियल वेलफेयर सोसायटी फेज-2</h2><p>राशिवार मेंटेनेंस भुगतान सूची / Amount-wise Maintenance List</p><p>लेखा माह: ${esc(hindiMonthLabel(ym))} | राशि: ${money(cents/100)}</p><table><thead><tr><th>क्र.</th><th>मकान नंबर</th><th>मालिक / भुगतानकर्ता</th><th>मोबाइल</th><th>आवंटित राशि</th></tr></thead><tbody>${rows}</tbody></table><p class="total">कुल मकान: ${sortedItems.length}</p><script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);w.document.close();
+   };
+   detail.classList.remove("hidden");detail.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }));
+  msg.textContent="किसी राशि पर क्लिक करके उस राशि का भुगतान करने वाले मकानों की सूची देखें। एक मकान की उसी महीने की सभी मेंटेनेंस किस्तें जोड़कर एक बार गिना गया है।";
  }catch(err){host.textContent="राशिवार भुगतान विवरण नहीं मिल सका।";msg.textContent=err?.message||String(err);}
 }
 function selectedUnitPaymentMonth(){return $("unitPaymentMonth")?.value||new Date().toISOString().slice(0,7)}
