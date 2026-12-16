@@ -1276,7 +1276,7 @@ async function openSocietyReport(download=false){
 $("viewAugOctReportBtn").onclick=()=>openSocietyReport(false);
 $("downloadAugOctReportBtn").onclick=()=>openSocietyReport(true);
 
-function showPropertyView(view){const dash=$("propertyDashboardView"),list=$("propertyListView");if(!dash||!list)return;dash.classList.toggle("hidden",view!=="dashboard");list.classList.toggle("hidden",view!=="list");document.querySelectorAll("[data-property-view]").forEach(b=>b.classList.toggle("secondary",b.dataset.propertyView!==view));if(view==="list")renderProperties();}
+function showPropertyView(view){const dash=$("propertyDashboardView"),list=$("propertyListView");if(!dash||!list)return;if(view==="dashboard"){activePropertyGroup="all";renderMaintenanceDashboard();}dash.classList.toggle("hidden",view!=="dashboard");list.classList.toggle("hidden",view!=="list");document.querySelectorAll("[data-property-view]").forEach(b=>b.classList.toggle("secondary",b.dataset.propertyView!==view));if(view==="list")renderProperties();}
 document.querySelectorAll("[data-property-view]").forEach(b=>b.addEventListener("click",()=>showPropertyView(b.dataset.propertyView)));
 $("propertyBackBtn").onclick=()=>showAppTab("property");
 function propertyOptions(selected=""){$("propertyLinkedProfile").innerHTML=`<option value="">अभी किसी सदस्य से लिंक नहीं</option>`+(window.approvedMembers||[]).map(m=>`<option value="${m.id}" ${m.id===selected?"selected":""}>${esc(m.full_name||"—")} — ${esc(m.house_no||"मकान नंबर उपलब्ध नहीं")}</option>`).join("")}
