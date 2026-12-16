@@ -1479,13 +1479,35 @@ setInterval(()=>galleryStep(1),5000);
 
 const GALLERY_BUCKET="society-gallery",GALLERY_MAX_SIZE=8*1024*1024;
 let uploadedGalleryRows=[],uploadedGalleryUrls=[],uploadedGalleryIndex=0;
+// Reuse signed image URLs within this browser tab so app reloads do not
+// generate a fresh token for every banner/gallery image on every visit.
+// Keep the cached token shorter than its 1-hour validity period.
+async function getCachedImageSignedUrl(bucket,filePath){
+  const cacheKey="vvnrws:image-url:v1:"+bucket+":"+filePath;
+  const now=Date.now();
+  try{
+    const cached=sessionStorage.getItem(cacheKey);
+    if(cached){
+      const item=JSON.parse(cached);
+      if(item&&item.url&&Number(item.expiresAt)>now+60000)return item.url;
+      sessionStorage.removeItem(cacheKey);
+    }
+  }catch(e){}
+  const result=await sb.storage.from(bucket).createSignedUrl(filePath,3600);
+  if(result.error)return null;
+  const signedUrl=result.data?.signedUrl||null;
+  if(signedUrl){
+    try{sessionStorage.setItem(cacheKey,JSON.stringify({url:signedUrl,expiresAt:now+50*60*1000}));}catch(e){}
+  }
+  return signedUrl;
+}
 async function galleryLoad(){
   if(!sb||!profile||profile.status!=="approved")return;
   $("galleryManageBox").classList.toggle("hidden",!isOfficeBearer());
   const r=await sb.from("society_gallery").select("id,caption,file_path,file_name,file_size,created_at").order("created_at",{ascending:false});
   if(r.error){$("communitySlide").textContent="फोटो गैलरी लोड नहीं हुई: "+r.error.message;return;}
   uploadedGalleryRows=r.data||[];uploadedGalleryUrls=[];
-  for(const row of uploadedGalleryRows){const u=await sb.storage.from(GALLERY_BUCKET).createSignedUrl(row.file_path,3600);uploadedGalleryUrls.push(u.error?null:u.data.signedUrl);}
+  for(const row of uploadedGalleryRows){uploadedGalleryUrls.push(await getCachedImageSignedUrl(GALLERY_BUCKET,row.file_path));}
   uploadedGalleryIndex=0;renderUploadedGallery();
   if(isOfficeBearer()){
     $("galleryManageList").innerHTML=uploadedGalleryRows.length?uploadedGalleryRows.map(x=>`<div class="item gallery-manage-item" data-gallery-hold="${esc(x.id)}" style="user-select:none;-webkit-user-select:none;touch-action:pan-y"><b>${esc(x.caption||x.file_name)}</b><br><span class="muted">${x.created_at?new Date(x.created_at).toLocaleDateString("hi-IN"):""}</span><button type="button" class="danger hidden" data-gallery-delete="${esc(x.id)}">फोटो हटाएँ</button><small class="muted gallery-hold-hint">हटाने के लिए फोटो पर कुछ सेकंड दबाकर रखें</small></div>`).join(""):"अभी कोई फोटो अपलोड नहीं है।";
@@ -1526,7 +1548,7 @@ async function bannerLoad(){
   const q=await sb.from("society_banners").select("id,title,file_path,file_name,file_size,sort_order,is_active,created_at").eq("is_active",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false});
   if(q.error){console.warn("Banner load:",q.error.message);return;}
   bannerRows=q.data||[];bannerUrls=[];
-  for(const row of bannerRows){const u=await sb.storage.from(BANNER_BUCKET).createSignedUrl(row.file_path,3600);bannerUrls.push(u.error?null:u.data.signedUrl);}
+  for(const row of bannerRows){bannerUrls.push(await getCachedImageSignedUrl(BANNER_BUCKET,row.file_path));}
   bannerUrls=bannerUrls.filter(Boolean);gateIndex=0;
   if(bannerUrls.length)setGateSlide(0);
   if(isOfficeBearer())await bannerManageLoad();
